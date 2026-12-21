@@ -4,6 +4,7 @@ const DuLich = require("../models/DuLich");
 const VanHoa = require("../models/VanHoa");
 const SiteInfo = require("../models/SiteInfo");
 const { requireRole } = require("../middleware/auth");
+const { invalidate: invalidateSiteIdentity } = require("../services/siteIdentity");
 
 const router = express.Router();
 
@@ -24,6 +25,8 @@ function singletonRoutes(path, Model) {
       { ...body, updatedAt: new Date() },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
+    // Tên đơn vị (tác giả bài OA, nguồn tin) lấy từ SiteInfo — đổi là có hiệu lực ngay.
+    if (Model === SiteInfo) invalidateSiteIdentity();
     res.json(doc);
   });
 }

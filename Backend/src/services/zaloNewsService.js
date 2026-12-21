@@ -1,10 +1,11 @@
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const News = require("../models/News");
 const { createArticle, updateArticle, verifyArticle, getArticleDetail, broadcastArticle } = require("../utils/zaloArticle");
 const { renderPdfPages } = require("../utils/pdfPages");
 const { zaloFriendlyImage } = require("../utils/imageHost");
 const { redisGet, redisSet } = require("../utils/redis");
-const { fetchNewsDetail } = require("./newsScrapeService");
+const { fetchNewsDetail, freshNewsFilter } = require("./newsScrapeService");
 
 // ============================================================
 // Tự động đăng tin đã cào (model News) lên Zalo OA dạng "Bài viết", rồi
@@ -48,11 +49,12 @@ const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000; // token bài chờ verify còn 
 const PENDING_WAIT_MS = 2 * 60 * 60 * 1000; // trong 2h đầu chỉ chờ Zalo xử lý xong, không tạo bài khác
 const PDF_RE = /\.pdf(?:[?#]|$)/i;
 
-function toArticleItem(news) {
+// office: tên đơn vị từ SiteInfo (siteIdentity) — tác giả bài khi tin không có nguồn.
+function toArticleItem(news, office = "") {
   const summary = news.summary || news.title;
   return {
     title: news.title,
-    author: news.source || "UBND xã Tuyên Hóa",
+    author: news.source || office,
     description: summary,
     coverPhotoUrl: news.imageUrl || config.zaloArticle.defaultCover || "",
     bodyText: `${summary}${news.link ? `\n\nNguồn: ${news.link}` : ""}`,
@@ -215,7 +217,7 @@ async function buildArticle(news) {
     }
   }
 
-  const item = toArticleItem(news);
+  const item = toArticleItem(news, (await getSiteIdentity()).office);
   // Không có ảnh và chưa cấu hình cover mặc định → không đăng được (Zalo bắt buộc cover).
   if (!item.coverPhotoUrl) throw new Error("Thiếu ảnh cover");
   item.coverPhotoUrl = await zaloFriendlyImage(item.coverPhotoUrl);
@@ -365,6 +367,7 @@ async function postPendingArticles() {
     "zalo.articleId": "",
     "zalo.skip": { $ne: true },
     "zalo.attempts": { $lt: MAX_ATTEMPTS },
+    ...freshNewsFilter(), // CHỈ tin mới đăng — tin cũ không bao giờ tự lên OA
   })
     .sort({ nid: 1 }) // đăng theo thứ tự tin cũ→mới trong nhóm chờ
     .limit(BATCH_SIZE)

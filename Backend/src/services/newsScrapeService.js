@@ -1,5 +1,6 @@
 const cheerio = require("cheerio");
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const News = require("../models/News");
 
 // ============================================================
@@ -161,6 +162,7 @@ async function fetchFullTitle(link) {
 
 async function syncKind(kind) {
   const items = await fetchListing(kind);
+  const { office } = await getSiteIdentity();
   let created = 0;
   for (const it of items) {
     if (TRUNCATED_RE.test(it.title)) {
@@ -174,6 +176,8 @@ async function syncKind(kind) {
       kind: it.kind,
       title: it.title,
       date: it.date,
+      // nid = mốc tạo bài trên CMS 3cms (mili giây) → ngày đăng thật, khớp ngày ở trang chi tiết.
+      publishedAt: new Date(it.nid),
       tag: it.tag,
       link: it.link,
       // Tin chỉ thấy ở phần "Các tin đã đăng" không có tóm tắt/ảnh — không ghi
@@ -185,7 +189,7 @@ async function syncKind(kind) {
       { nid: it.nid },
       {
         $set: fields,
-        $setOnInsert: { nid: it.nid, source: "UBND xã Tuyên Hóa", scrapedAt: new Date() },
+        $setOnInsert: { nid: it.nid, source: office, scrapedAt: new Date() },
       },
       { upsert: true }
     );
@@ -313,6 +317,13 @@ async function listNews(limit = 20, kind = "tin-tuc") {
   return News.find(filter).sort({ nid: -1 }).limit(limit).lean();
 }
 
+// Điều kiện Mongo "tin mới": ngày đăng trong config.newsAutoMaxAgeDays ngày gần nhất.
+// Dùng cho luồng TỰ ĐỘNG (zaloNewsService.postPendingArticles, newsCardService
+// findAutoCandidates) — tin không rõ ngày đăng cũng bị loại (thà bỏ sót còn hơn gửi tin cũ).
+function freshNewsFilter(now = Date.now()) {
+  return { publishedAt: { $gte: new Date(now - config.newsAutoMaxAgeDays * 24 * 60 * 60 * 1000) } };
+}
+
 function startAutoSync() {
   const cron = require("node-cron");
   syncNews().catch((e) => console.error("[News] Sync lần đầu lỗi:", e.message));
@@ -331,4 +342,5 @@ module.exports = {
   isConfigured,
   parseNewsDetail,
   fetchNewsDetail,
+  freshNewsFilter,
 };

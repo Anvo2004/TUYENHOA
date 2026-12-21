@@ -110,6 +110,9 @@ module.exports = {
   // 2 nơi refresh đá nhau làm hỏng token production). Tắt mặc định; bật bằng
   // ZALO_ARTICLE_ENABLED=true trên VPS sau khi đã chạy backfill để không dồn
   // tin cũ lên OA.
+  // Luồng tự động (tạo bài OA, gửi thẻ tin) chỉ nhận tin đăng trong N ngày gần nhất —
+  // tin cũ hơn chỉ gửi được khi cán bộ bấm gửi tay ở AdminWeb.
+  newsAutoMaxAgeDays: Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) > 0 ? Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) : 3,
   zaloArticle: {
     enabled: (process.env.ZALO_ARTICLE_ENABLED || "false").toLowerCase() === "true",
     // Ảnh cover mặc định khi tin không có ảnh (Zalo Article bắt buộc có cover)

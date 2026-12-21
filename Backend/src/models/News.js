@@ -10,8 +10,12 @@ const newsSchema = new mongoose.Schema(
     title: { type: String, required: true },
     summary: { type: String, default: "" },
     date: { type: String, default: "" }, // dd/MM/yyyy (chuỗi, theo tóm tắt)
+    // Ngày đăng dạng Date = mốc tạo bài trên CMS (chính là `nid`, mili giây) — để luồng
+    // tự động CHỈ đăng/gửi tin mới đăng (newsScrapeService.freshNewsFilter), không bao
+    // giờ đẩy tin cũ lên OA. Đã đối chiếu với ngày trên trang chi tiết (21/12/2026).
+    publishedAt: { type: Date, default: null, index: true },
     tag: { type: String, default: "Tin tức" },
-    source: { type: String, default: "UBND xã Tuyên Hóa" },
+    source: { type: String, default: "" }, // tên đơn vị lấy từ SiteInfo lúc cào (siteIdentity)
     link: { type: String, default: "" },
     imageUrl: { type: String, default: "" }, // ảnh tóm tắt, nhúng thẳng từ trang nguồn
     scrapedAt: { type: Date, default: Date.now },

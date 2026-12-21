@@ -87,7 +87,7 @@ function articlePayload({ title, author, description, coverPhotoUrl, bodyText, b
   return {
     type: "normal",
     title: truncate(title, 140),
-    author: truncate(author || "UBND xã Tuyên Hóa", 50),
+    author: truncate(author || "", 50), // tên đơn vị do nơi gọi truyền (SiteInfo), không ghi cứng
     cover: { cover_type: "photo", photo_url: coverPhotoUrl, status: "show" },
     description: truncate(description || title, 250),
     body: body && body.length ? body : [{ type: "text", content: bodyText || description || title }],

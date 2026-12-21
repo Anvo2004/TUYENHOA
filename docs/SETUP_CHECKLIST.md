@@ -89,6 +89,21 @@ Dự án fork từ MINIAPP_TRALIEN (2026-11-10). Mọi giá trị đặc thù c�
   và mở Cổng DVC Quốc gia. Ô "Mã bảo mật" + khối "Kết quả tra cứu" trong bộ
   thiết kế chờ có API thật.
 
+## 4b. Đăng bài tự động (cào tin → bài viết OA → thẻ tin) — cập nhật 21/12/2026
+
+- [x] Code đủ 3 khâu (port bản mẫu Quế Phước): cào tin 3 lần/ngày, có `publishedAt`
+  (= `nid` của cổng 3cms, đã đối chiếu ngày trên trang chi tiết); tạo bài OA mỗi 20
+  phút (chữ + ảnh, PDF → ảnh từng trang); gửi thẻ tin tới toàn bộ người quan tâm mỗi
+  10 phút, 7h–20h, tối đa 2 tin/lượt, mỗi tin 1 lần. Luồng tự động CHỈ nhận tin đăng
+  trong `NEWS_AUTO_MAX_AGE_DAYS` ngày (mặc định 3) — tin cũ chỉ gửi tay ở AdminWeb.
+- [ ] **Token Zalo OA hỏng từ 11/11/2026** (refresh token bị Zalo báo `-14014 Invalid
+  refresh token`) → mọi lần tạo bài/gửi thẻ đều lỗi `-220`. Cách sửa (trên VPS):
+  lấy cặp token mới của OA → ghi `ZALO_OA_TOKEN`, `ZALO_REFRESH_TOKEN` vào `Backend/.env`
+  → `node scripts/set-zalo-token.js` → `pm2 restart tuyenhoa-backend --update-env`.
+- [ ] `ZALO_ARTICLE_DEFAULT_COVER` (ảnh bìa https cho tin không có ảnh) — đang trống.
+- [ ] Gắn Zalo User ID cho tài khoản admin → AdminWeb → Gửi tin nhắn Zalo → Thẻ tin →
+  **Gửi thử cho tôi** trước khi để tự động chạy. `ZALO_BROADCAST_ENABLED` luôn để `false`.
+
 ## 5. Nội dung & liên kết (seed + AdminWeb)
 
 - [x] `node Backend/scripts/seed.js` — tài khoản `admin / Admin@123` (**đổi ngay**)
