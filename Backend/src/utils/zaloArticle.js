@@ -1,4 +1,4 @@
-const { getAccessToken, refreshAccessToken } = require("./zaloToken");
+const { getAccessToken, refreshAccessToken, isTokenError } = require("./zaloToken");
 
 // ============================================================
 // Zalo OA Open API — "Nội dung dạng Bài viết" (article).
@@ -14,7 +14,7 @@ const { getAccessToken, refreshAccessToken } = require("./zaloToken");
 //
 // QUAN TRỌNG: dùng CHUNG token OA của zaloToken.js (getAccessToken) — tuyệt đối
 // không tạo bộ quản token riêng, tránh 2 nơi refresh cùng refresh-token → hỏng token.
-// Retry đúng 1 lần khi Zalo báo -216 (token hết hạn), như zaloApi.js.
+// Retry đúng 1 lần khi Zalo báo -216/-220 (token hết hạn/bị thu hồi), như zaloApi.js.
 // ============================================================
 
 const CREATE_URL = "https://openapi.zalo.me/v2.0/article/create";
@@ -43,7 +43,7 @@ async function articlePost(url, body, { retried = false } = {}) {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const data = await res.json();
-  if (data.error === -216 && !retried) {
+  if (isTokenError(data.error) && !retried) {
     await refreshAccessToken();
     return articlePost(url, body, { retried: true });
   }
@@ -57,7 +57,7 @@ async function articleGet(url, { retried = false } = {}) {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const data = await res.json();
-  if (data.error === -216 && !retried) {
+  if (isTokenError(data.error) && !retried) {
     await refreshAccessToken();
     return articleGet(url, { retried: true });
   }

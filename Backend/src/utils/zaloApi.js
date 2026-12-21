@@ -1,9 +1,9 @@
-const { getAccessToken, refreshAccessToken } = require("./zaloToken");
+const { getAccessToken, refreshAccessToken, isTokenError } = require("./zaloToken");
 
 const OA_BASE = "https://openapi.zalo.me/v2.0/oa";
 
 // Wraps every OA call: injects the current access token, and if Zalo reports
-// error -216 (token expired) retries exactly once with a freshly refreshed one.
+// error -216/-220 (token expired/removed) retries exactly once with a freshly refreshed one.
 async function zaloPost(path, body, { retried = false } = {}) {
   const accessToken = await getAccessToken();
   const res = await fetch(`${OA_BASE}${path}`, {
@@ -16,7 +16,7 @@ async function zaloPost(path, body, { retried = false } = {}) {
   });
   const data = await res.json();
 
-  if (data.error === -216 && !retried) {
+  if (isTokenError(data.error) && !retried) {
     await refreshAccessToken();
     return zaloPost(path, body, { retried: true });
   }
@@ -30,7 +30,7 @@ async function zaloGet(path, { retried = false } = {}) {
   });
   const data = await res.json();
 
-  if (data.error === -216 && !retried) {
+  if (isTokenError(data.error) && !retried) {
     await refreshAccessToken();
     return zaloGet(path, { retried: true });
   }
@@ -245,7 +245,7 @@ async function createZaloGroup(name, memberIds, description = "") {
   });
   let data = await res.json();
 
-  if (data.error === -216) {
+  if (isTokenError(data.error)) {
     const newToken = await refreshAccessToken();
     res = await fetch("https://openapi.zalo.me/v3.0/oa/group/creategroupwithoa", {
       method: "POST",
@@ -276,7 +276,7 @@ async function getGroupMembersV3(groupId) {
   });
   let data = await res.json();
 
-  if (data.error === -216) {
+  if (isTokenError(data.error)) {
     const { refreshAccessToken } = require("./zaloToken");
     const newToken = await refreshAccessToken();
     res = await fetch(`https://openapi.zalo.me/v3.0/oa/group/listmember?group_id=${groupId}&offset=0&count=50`, {
@@ -295,7 +295,7 @@ async function getPendingGroupMembers(groupId, offset = 0, count = 50) {
   const url = `https://openapi.zalo.me/v3.0/oa/group/listpendinginvite?group_id=${groupId}&offset=${offset}&count=${count}`;
   let res = await fetch(url, { headers: { access_token: await getAccessToken() } });
   let data = await res.json();
-  if (data.error === -216) {
+  if (isTokenError(data.error)) {
     const newToken = await refreshAccessToken();
     res = await fetch(url, { headers: { access_token: newToken } });
     data = await res.json();
@@ -316,7 +316,7 @@ async function postGroupInvite(path, groupId, memberUserIds) {
   const headers = (t) => ({ access_token: t, "Content-Type": "application/json" });
   let res = await fetch(url, { method: "POST", headers: headers(await getAccessToken()), body });
   let data = await res.json();
-  if (data.error === -216) {
+  if (isTokenError(data.error)) {
     const newToken = await refreshAccessToken();
     res = await fetch(url, { method: "POST", headers: headers(newToken), body });
     data = await res.json();

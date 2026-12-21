@@ -9,6 +9,7 @@ const broadcastService = require("../services/broadcastService");
 const newsCardService = require("../services/newsCardService");
 const { uploadImageToZalo, uploadFileToZalo } = require("../utils/zaloApi");
 const config = require("../config");
+const { getTokenStatus } = require("../utils/zaloToken");
 
 const router = express.Router();
 
@@ -200,6 +201,11 @@ router.get("/logs", async (req, res) => {
 
 // ===== Thẻ tin: gửi 1 tin tức dạng thẻ (ảnh + tiêu đề + mô tả) tới tất cả người
 // quan tâm OA qua tin tư vấn — xem services/newsCardService.js =====
+
+// Trạng thái token Zalo OA (hết hạn, lần gia hạn, lỗi gần nhất) — KHÔNG trả token.
+router.get("/zalo-token", async (req, res) => {
+  res.json(await getTokenStatus());
+});
 
 router.get("/news-cards/news", async (req, res) => {
   res.json(await newsCardService.listNews({ q: req.query.q || "", page: req.query.page }));

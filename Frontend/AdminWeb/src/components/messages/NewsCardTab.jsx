@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Search, Loader2, Send, FlaskConical, Newspaper, Users,
-  ChevronLeft, ChevronRight, ExternalLink, Zap, RefreshCw,
+  ChevronLeft, ChevronRight, ExternalLink, Zap, RefreshCw, KeyRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/api'
@@ -238,6 +238,46 @@ function AutoSendCard() {
   )
 }
 
+// Trạng thái token Zalo OA (bảng zalo_tokens) — Backend tự gia hạn trước khi hết
+// hạn; trang này chỉ hiển thị, không bao giờ nhận/hiện token.
+function TokenStatusCard() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['zalo-token-status'],
+    queryFn: () => api.get('/api/broadcast/zalo-token').then((r) => r.data),
+    refetchInterval: 5 * 60 * 1000,
+  })
+  if (isLoading || !data) return null
+  const failing = !data.configured || data.expired || data.failCount > 0
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-start gap-3 rounded-xl border px-4 py-3',
+        failing ? 'border-amber-200 bg-amber-50/70' : 'border-emerald-200 bg-emerald-50/60'
+      )}
+    >
+      <KeyRound className={cn('mt-0.5 h-5 w-5 shrink-0', failing ? 'text-amber-600' : 'text-emerald-600')} />
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="font-semibold text-slate-700">
+          Token Zalo OA:{' '}
+          {!data.configured ? 'chưa có' : data.expired ? 'đã hết hạn' : 'đang hoạt động'}
+        </p>
+        {data.configured && (
+          <p className="text-xs text-slate-500">
+            Hết hạn {formatDate(data.expiresAt)} — hệ thống tự lấy token mới khoảng 2 giờ trước đó
+            {data.refreshedAt && <>; lần gia hạn gần nhất {formatDate(data.refreshedAt)}</>}.
+          </p>
+        )}
+        {data.failCount > 0 && (
+          <p className="mt-1 break-all text-xs text-amber-700">
+            Gia hạn lỗi {data.failCount} lần liên tiếp (tự thử lại mỗi 5–10 phút)
+            {data.lastErrorAt && <> — {formatDate(data.lastErrorAt)}</>}: {data.lastError}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // ── Tab chính ─────────────────────────────────────────────────────────────────
 // Gửi thẻ tin tới TẤT CẢ người quan tâm OA — Backend tự lấy danh sách từ Zalo
 // lúc gửi (services/newsCardService.js), trang này không chọn người nhận.
@@ -335,6 +375,7 @@ export default function NewsCardTab() {
 
   return (
     <div className="space-y-4">
+      <TokenStatusCard />
       <AutoSendCard />
 
       <div className="grid gap-4 lg:grid-cols-5">
