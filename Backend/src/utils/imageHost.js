@@ -58,10 +58,12 @@ async function zaloFriendlyImage(url) {
   try {
     if (await exists(out)) return urlOf(GROUP, file);
     const head = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-    // Không đo được dung lượng (server không trả content-length) → giữ URL gốc,
-    // không thu nhỏ bừa: phần lớn ảnh của tin vốn nhẹ và Zalo tải tốt.
+    // Không đo được dung lượng (server không trả content-length — vd. ảnh dạng
+    // ".../ViewImage?imagename=...jpg" của cổng tuyenhoa.quangtri.gov.vn) → vẫn tải
+    // về thu nhỏ và phục vụ lại: để URL gốc thì Zalo báo -200 "Upload media failed"
+    // (kiểm chứng 2026-12-22, ảnh 2560x1440 tin nid=1797818236057).
     const size = head.ok ? Number(head.headers.get("content-length") || 0) : 0;
-    if (!size || size <= MAX_SOURCE_BYTES) return url;
+    if (size && size <= MAX_SOURCE_BYTES) return url;
     const r = await shrink(url, out);
     console.log(
       `[AnhTin] Đã thu nhỏ ảnh ${(r.source / 1048576).toFixed(2)}MB → ${Math.round(r.bytes / 1024)}KB (${r.width}x${r.height}): ${url}`
