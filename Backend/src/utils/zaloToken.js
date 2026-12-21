@@ -265,6 +265,7 @@ async function getAccessToken() {
 
 // Trạng thái cho AdminWeb — KHÔNG trả token.
 async function getTokenStatus() {
+  await ensureInit().catch(() => {});
   const doc = await readDoc();
   if (!doc) return { configured: false };
   const expiresAt = doc.expiresAt ? new Date(doc.expiresAt) : null;

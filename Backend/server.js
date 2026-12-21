@@ -9,6 +9,7 @@ const newsCardService = require("./src/services/newsCardService");
 const { startCgy1022Retry } = require("./src/services/cgy1022RetryService");
 const { startCgy1022StatusPolling } = require("./src/services/cgy1022StatusService");
 const { ensureVillages } = require("./src/services/villageService");
+const zaloToken = require("./src/utils/zaloToken");
 
 async function main() {
   await mongoose.connect(config.mongoUri);
@@ -18,6 +19,10 @@ async function main() {
   app.listen(config.port, () => {
     console.log(`[server] Listening on port ${config.port}`);
   });
+
+  // Nạp token Zalo OA + hẹn giờ tự gia hạn NGAY khi khởi động — không chờ lời gọi
+  // Zalo đầu tiên (trước đây nếu không có ai gọi Zalo sau restart thì không gia hạn).
+  zaloToken.ensureInit().catch((err) => console.error("[zaloToken] Khởi tạo lỗi:", err.message));
 
   catDienService.startAutoSync();
   vanBanService.startAutoSync();
