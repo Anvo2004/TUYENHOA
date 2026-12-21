@@ -67,7 +67,7 @@ const NewsCard = ({ item, featured = false, variant }) => {
           </div>
           <div className="news-card__title">{item.title}</div>
           <div className="news-card__summary">{item.summary}</div>
-          <div className="news-card__source">📰 {item.source}</div>
+          {item.source && <div className="news-card__source">📰 {item.source}</div>}
         </div>
       </div>
     );

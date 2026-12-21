@@ -147,7 +147,7 @@ export default function AppLinksPage() {
               <IconPicker value={form.iconUrl} onChange={(url) => setForm((f) => ({ ...f, iconUrl: url }))} />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Icon có sẵn (bộ icon Tuyên Hóa hoặc icon-paths.js)</Label>
+              <Label className="text-xs">Icon có sẵn (bộ icon 3D của app hoặc icon-paths.js)</Label>
               <Input value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))} placeholder="VD: phan-anh, ban-do, tro-ly-ai, ocop..." />
               <p className="text-[11px] text-muted-foreground">Chỉ dùng khi mục này chưa chọn ảnh ở trên.</p>
             </div>

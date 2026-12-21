@@ -9,6 +9,7 @@ import homeBg2 from "../../static/home-bg-2.webp";
 import homeBg3 from "../../static/home-bg-3.jpg";
 import AppIcon from "../app-icon.jsx";
 import { thIcon } from "./th-icons.js";
+import { useSite } from "../../data/site-context.jsx";
 
 // Khối dựng dùng chung cho mọi màn của giao diện "Tuyên Hóa Số" (bộ Xanh dương).
 // Style nằm ở css/th.css — giữ đúng thông số bản HTML thiết kế.
@@ -97,20 +98,24 @@ export function useHasNotices() {
   return has;
 }
 
-// Thanh thương hiệu lớn (Trang chủ + các tab chính): logo + "UBND Xã Tuyên Hóa -
-// Quảng Trị" + chuông. Tên tách 2 cụm không ngắt giữa chừng (chỗ hẹp vì nút
+// Thanh thương hiệu lớn (Trang chủ + các tab chính): logo + "UBND Xã ... - <tỉnh>"
+// + chuông. Tên/tỉnh/nhãn lấy từ SiteInfo (useSite) — không ghi cứng; chưa có thì
+// dùng từ chung "UBND xã". Tên tách 2 cụm không ngắt giữa chừng (chỗ hẹp vì nút
 // "..." / "X" của Zalo chiếm góc phải).
 const BrandBar = () => {
   const navigate = useNavigate();
   const bellDot = useHasNotices();
+  const { names } = useSite();
+  const office = names.title ? `UBND ${names.title}` : names.office || "UBND xã";
   return (
     <div className="th-hdr__bar">
-      <img src={logo} alt="Logo UBND xã Tuyên Hóa" width="46" height="46" className="th-logo" />
+      <img src={names.logoUrl || logo} alt={`Logo ${office}`} width="46" height="46" className="th-logo" />
       <div className="th-brand">
         <b>
-          <span>UBND Xã Tuyên Hóa</span> <span>- Quảng Trị</span>
+          <span>{office}</span>
+          {names.provinceShort && <> <span>- {names.provinceShort}</span></>}
         </b>
-        <span>Chính quyền số gần dân</span>
+        {names.badge && <span>{names.badge}</span>}
       </div>
       <button type="button" aria-label="Thông báo" className="th-glassbtn" onClick={() => navigate("/thong-bao")}>
         <Ic n="bell" size={20} color="#fff" />
@@ -120,16 +125,22 @@ const BrandBar = () => {
   );
 };
 
-// Header Trang chủ: thanh thương hiệu + ô tìm kiếm (children). Nền là 3 ảnh
-// phong cảnh Tuyên Hóa thay nhau hiện (CSS .th-hdr__slides, 18s/vòng), phủ lớp
-// xanh để chữ trắng vẫn đọc rõ.
+// Header Trang chủ: thanh thương hiệu + ô tìm kiếm (children). Nền là các ảnh
+// phong cảnh thay nhau hiện (CSS .th-hdr__slides, 18s/vòng — 3 ảnh), phủ lớp xanh
+// để chữ trắng vẫn đọc rõ. Ảnh lấy từ SiteInfo.branding.heroImages (AdminWeb), trống
+// thì dùng 3 ảnh đóng gói sẵn trong app.
 const HOME_SLIDES = [homeBg1, homeBg2, homeBg3];
 
-export const ThHomeHeader = ({ children }) => (
+export const ThHomeHeader = ({ children }) => {
+  const { names } = useSite();
+  // Hiệu ứng CSS chạy đúng 3 ảnh (lệch 6s) — ít hơn 3 thì lặp lại cho đủ, không để trống.
+  const imgs = names.heroImages.length ? names.heroImages : HOME_SLIDES;
+  const slides = [0, 1, 2].map((i) => imgs[i % imgs.length]);
+  return (
   <header className="th-hdr th-hdr--home">
     <div aria-hidden="true" className="th-hdr__slides">
-      {HOME_SLIDES.map((src) => (
-        <img key={src} src={src} alt="" />
+      {slides.map((src, i) => (
+        <img key={i} src={src} alt="" />
       ))}
     </div>
     <Circles />
@@ -138,14 +149,17 @@ export const ThHomeHeader = ({ children }) => (
       {children}
     </div>
   </header>
-);
+  );
+};
 
 // Header trang: `tab` = trang thuộc thanh điều hướng (thanh thương hiệu lớn,
 // không có nút quay lại); còn lại là trang con (nút quay lại + logo nhỏ).
 // `art` = slug icon 3D minh hoạ bên phải tiêu đề. `variant="tabs"` chừa chỗ
 // cho tab phân đoạn nổi chồng lên đáy header.
-export const ThHeader = ({ title, desc, art, tab, kicker = "XÃ TUYÊN HÓA", variant, onBack }) => {
+export const ThHeader = ({ title, desc, art, tab, kicker, variant, onBack }) => {
   const navigate = useNavigate();
+  const { names } = useSite();
+  const label = kicker ?? names.title.toUpperCase(); // "XÃ ..." theo SiteInfo
   return (
     <header className={`th-hdr ${variant === "tabs" ? "th-hdr--tabs" : ""}`}>
       <Circles />
@@ -157,8 +171,8 @@ export const ThHeader = ({ title, desc, art, tab, kicker = "XÃ TUYÊN HÓA", va
             <button type="button" aria-label="Quay lại" className="th-glassbtn" onClick={onBack || (() => navigate(-1))}>
               <Ic n="back" size={19} sw={2.4} color="#fff" />
             </button>
-            <img src={logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
-            <span className="th-brand-sm">{kicker}</span>
+            <img src={names.logoUrl || logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
+            {label && <span className="th-brand-sm">{label}</span>}
           </div>
         )}
         <div className="th-hdr__title" style={art ? undefined : { paddingRight: 0 }}>

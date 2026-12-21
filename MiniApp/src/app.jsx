@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Route, useNavigate } from "react-router-dom";
 import { App, ZMPRouter, AnimationRoutes } from "zmp-ui";
 import Layout from "./components/layout.jsx";
+import { SiteProvider } from "./data/site-context.jsx";
 import HomePage from "./pages/home.jsx";
 import NewsPage from "./pages/news.jsx";
 import ServicesPage from "./pages/services.jsx";
@@ -49,6 +50,7 @@ const DevRoute = () => {
 const MyApp = () => {
   return (
     <App>
+      <SiteProvider>
       {/*
         memoryRouter avoids zmp-ui's ZMPRouter hardcoded basename (`/zapps/{appId}`
         in prod, or when the `?env=` query param is present). Zalo's dev tooling
@@ -57,7 +59,7 @@ const MyApp = () => {
         basename check without the real URL ever matching it -> blank page with
         no console error. Routing in-memory sidesteps browser-URL matching
         entirely. Tradeoff: sub-page URLs on the standalone web mirror
-        (tuyenhoa.dxvtech.vn) are no longer deep-linkable/refreshable.
+        (MiniApp web domain) are no longer deep-linkable/refreshable.
       */}
       <ZMPRouter memoryRouter>
         {import.meta.env.DEV && <DevRoute />}
@@ -93,6 +95,7 @@ const MyApp = () => {
           </AnimationRoutes>
         </Layout>
       </ZMPRouter>
+      </SiteProvider>
     </App>
   );
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Page, Header, Box } from "zmp-ui";
 import API_BASE_URL from "../data/api-config.js";
 import HeroIcon from "../components/ns/hero-icon.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 function fmt(n, opts) {
   if (n === null || n === undefined) return null;
@@ -9,6 +10,7 @@ function fmt(n, opts) {
 }
 
 const DanSoPage = () => {
+  const { names } = useSite();
   const [danSo, setDanSo] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -43,7 +45,7 @@ const DanSoPage = () => {
         <span className="lookup-hero__icon"><HeroIcon e="👥" /></span>
         <div className="lookup-hero__title">Thông tin Dân số</div>
         <div className="lookup-hero__desc">
-          Số liệu thống kê dân số xã Tuyên Hóa
+          Số liệu thống kê dân số {names.phrase || "xã"}
         </div>
       </div>
 

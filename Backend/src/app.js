@@ -4,6 +4,11 @@ const cors = require("cors");
 const path = require("path");
 const config = require("./config");
 const routes = require("./routes");
+const SiteInfo = require("./models/SiteInfo");
+const { derive: deriveSiteIdentity } = require("./services/siteIdentity");
+
+const escapeHtml = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const app = express();
 
@@ -39,10 +44,10 @@ app.get("/", (req, res) => res.send(`
 <html>
 <head>
     <!-- TODO: thẻ <meta name="zalo-platform-site-verification" content="..."> xác thực
-         quyền sở hữu domain API cho app OA của xã Tuyên Hóa — mã RIÊNG theo domain,
+         quyền sở hữu domain API cho app OA của xã — mã RIÊNG theo domain,
          lấy trong Zalo for Developers sau khi đăng ký domain (xem
          docs/SETUP_CHECKLIST.md). KHÔNG dùng lại mã của xã khác. -->
-    <title>TuyenHoa API</title>
+    <title>MiniApp API</title>
 </head>
 <body>API is running</body>
 </html>
@@ -53,14 +58,35 @@ app.get("/", (req, res) => res.send(`
 // mô tả dữ liệu/quyền mà Mini App sử dụng trước khi duyệt bản phát hành.
 // Nội dung lấy từ SiteInfo thật (không bịa số liệu/cam kết thời hạn cụ thể
 // ngoài mức chung chung, hợp lý). Sửa nội dung ở đây khi UBND xã có yêu cầu
-// khác — trang tĩnh, không qua DB vì đây là văn bản pháp lý cần rà soát tay.
-app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
+// khác — phần văn bản pháp lý tĩnh, không qua DB vì cần rà soát tay; riêng tên
+// app/xã/tỉnh và khung "9. Liên hệ" đọc SiteInfo (sửa ở AdminWeb → Nội dung MiniApp).
+const contactBoxHtml = (c = {}, office = "") => {
+  const rows = [
+    ["Địa chỉ", c.address],
+    ["Điện thoại", c.hotline || c.phone],
+    ["Email", c.email],
+    ["Website", c.website],
+  ].filter(([, v]) => v);
+  return [
+    `<p><strong>${escapeHtml(office)}</strong></p>`,
+    ...rows.map(([k, v]) => `<p>${k}: ${escapeHtml(v)}</p>`),
+  ].join("\n    ");
+};
+app.get("/dieu-khoan-su-dung", async (req, res) => {
+  const site = await SiteInfo.findOne().select("contact branding").lean().catch(() => null);
+  // Mọi tên/địa danh lấy từ SiteInfo; thiếu thì dùng từ chung ("Mini App", "UBND xã").
+  const id = deriveSiteIdentity(site);
+  const appName = escapeHtml(id.appName || "Mini App");
+  const officeRaw = id.office || "UBND xã";
+  const office = escapeHtml(officeRaw);
+  const province = escapeHtml(id.province);
+  res.send(`
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — Tuyên Hóa Số</title>
+  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — ${appName}</title>
   <style>
     body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; line-height: 1.6; color: #1a1a1a; }
     h1 { font-size: 22px; margin-bottom: 4px; }
@@ -74,10 +100,10 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 </head>
 <body>
   <h1>Điều khoản sử dụng &amp; Chính sách quyền riêng tư</h1>
-  <p class="updated">Ứng dụng "Tuyên Hóa Số" — Cập nhật lần cuối: 10/11/2026</p>
+  <p class="updated">Ứng dụng "${appName}" — Cập nhật lần cuối: 10/11/2026</p>
 
   <h2>1. Đơn vị vận hành</h2>
-  <p>Zalo Mini App "Tuyên Hóa Số" do <strong>UBND xã Tuyên Hóa, tỉnh Quảng Trị</strong> vận
+  <p>Zalo Mini App "${appName}" do <strong>${office}${province ? `, ${province}` : ""}</strong> vận
   hành, phục vụ công dân tra cứu thông tin hành chính, gửi phản ánh - kiến nghị và nhận
   thông báo từ chính quyền xã.</p>
 
@@ -145,13 +171,12 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 
   <h2>9. Liên hệ</h2>
   <div class="contact-box">
-    <p><strong>UBND xã Tuyên Hóa</strong></p>
-    <p>Địa chỉ: Thôn Tiền Phong, xã Tuyên Hóa, tỉnh Quảng Trị</p>
-    <p>Điện thoại: 0232 3672 112 · Email: ubndtuyenhoa@quangtri.gov.vn</p>
+    ${contactBoxHtml(site?.contact, officeRaw)}
   </div>
 </body>
 </html>
-`));
+`);
+});
 
 app.use("/api", routes);
 

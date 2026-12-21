@@ -12,6 +12,7 @@ import {
   useToast,
 } from "../components/th/th-ui.jsx";
 import { SERVICE_CATEGORIES } from "../data/services.js";
+import { useSite } from "../data/site-context.jsx";
 
 // Trang Dịch vụ theo bộ giao diện "Tuyên Hóa Số" (02-DichVu). Dữ liệu vẫn là
 // AppLink section=service (danh sách dịch vụ) và section=portal (Cổng kết nối).
@@ -30,7 +31,9 @@ const PERKS = [
   },
 ];
 
-const STEPS = [
+// Mặc định chung (không riêng xã) khi SiteInfo.servicesGuide chưa có — cán bộ sửa nhãn
+// và các bước ở AdminWeb → Nội dung MiniApp → "Trang Dịch vụ".
+const DEFAULT_STEPS = [
   ["Chọn dịch vụ", "Chọn dịch vụ cần thực hiện bên dưới"],
   ["Đăng nhập", "Bằng tài khoản VNeID hoặc số CCCD"],
   ["Nộp hồ sơ", "Điền thông tin và nộp hồ sơ trực tuyến"],
@@ -38,6 +41,11 @@ const STEPS = [
 ];
 
 const ServicesPage = () => {
+  const { names, guide } = useSite();
+  const perkLabels = Array.isArray(guide.perks) ? guide.perks : [];
+  const perks = PERKS.map((p, i) => ({ ...p, label: perkLabels[i] || p.label }));
+  const savedSteps = (Array.isArray(guide.steps) ? guide.steps : []).filter((s) => s?.title).map((s) => [s.title, s.desc || ""]);
+  const steps = savedSteps.length ? savedSteps : DEFAULT_STEPS;
   const navigate = useNavigate();
   const [filter, setFilter] = useState("all");
   const [toast, showToast] = useToast();
@@ -52,13 +60,13 @@ const ServicesPage = () => {
       <ThHeader
         tab
         title="Dịch vụ công trực tuyến"
-        desc="Thủ tục hành chính xã Tuyên Hóa · nộp hồ sơ mọi lúc, mọi nơi"
+        desc={`Thủ tục hành chính ${names.phrase || "xã"} · nộp hồ sơ mọi lúc, mọi nơi`}
         art="thu-tuc"
       />
 
       <section className="th-hero th-float th-float--50" style={{ padding: "16px 12px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 6 }}>
-          {PERKS.map((p) => (
+          {perks.map((p) => (
             <div key={p.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, textAlign: "center" }}>
               <span
                 style={{
@@ -82,11 +90,11 @@ const ServicesPage = () => {
         </div>
       </section>
 
-      <ThSection title={`${STEPS.length} bước nộp hồ sơ trực tuyến`}>
+      <ThSection title={`${steps.length} bước nộp hồ sơ trực tuyến`}>
         <div className="th-card">
           <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-            {STEPS.map(([title, desc], i) => {
-              const last = i === STEPS.length - 1;
+            {steps.map(([title, desc], i) => {
+              const last = i === steps.length - 1;
               return (
                 <li key={title} style={{ position: "relative", display: "flex", gap: 12, paddingBottom: last ? 0 : 14 }}>
                   {!last && (

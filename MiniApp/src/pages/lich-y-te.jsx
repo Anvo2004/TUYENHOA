@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import API_BASE_URL from "../data/api-config.js";
 import { ThPage, ThHeader, ThSection, ThSeg, ThEmpty, Th3, Ic } from "../components/th/th-ui.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn Lịch y tế theo bộ giao diện "Tuyên Hóa Số" (11-LichYTe): chuyển tháng,
 // lọc loại hình, dải 7 ngày (chạm 1 ngày để chỉ xem lịch ngày đó), danh sách.
@@ -25,6 +26,7 @@ function weekOf(thang, nam) {
 }
 
 const LichYTePage = () => {
+  const { names } = useSite();
   const [thang, setThang] = useState(today.getMonth() + 1);
   const [nam, setNam] = useState(today.getFullYear());
   const [loai, setLoai] = useState("all");
@@ -58,7 +60,7 @@ const LichYTePage = () => {
 
   return (
     <ThPage>
-      <ThHeader title="Lịch y tế" desc="Lịch khám bệnh, tiêm chủng trên địa bàn xã Tuyên Hóa." art="lich-y-te" />
+      <ThHeader title="Lịch y tế" desc={`Lịch khám bệnh, tiêm chủng trên địa bàn ${names.phrase || "xã"}.`} art="lich-y-te" />
 
       <section className="th-card th-card--float th-float th-stack">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

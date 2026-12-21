@@ -17,7 +17,7 @@ import { useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
-import SITE from "../data/site.js";
+import { useSite } from "../data/site-context.jsx";
 
 // Trang chủ theo bộ giao diện "Tuyên Hóa Số" (01-TrangChu): header ảnh nền chạy
 // luân phiên + ô tìm kiếm, dưới ảnh là thẻ "TUYÊN HÓA SỐ" với
@@ -26,6 +26,7 @@ import SITE from "../data/site.js";
 // Tin tức (cào trang TTĐT xã) chỉ hiện khi đã có dữ liệu — bản thiết kế không
 // có khối này, nhưng giữ để không mất tính năng khi xã bật nguồn tin.
 const HomePage = () => {
+  const { names } = useSite();
   const navigate = useNavigate();
   const news = useNews();
   const [toast, showToast] = useToast();
@@ -66,8 +67,8 @@ const HomePage = () => {
             style={{ position: "absolute", right: -10, top: -12, filter: "drop-shadow(0 10px 14px rgba(6,24,90,.3))" }}
           />
           <div style={{ paddingRight: 84, display: "flex", flexDirection: "column", gap: 4 }}>
-            <span className="th-hero__kicker">{SITE.appName.toUpperCase()}</span>
-            <h2 style={{ fontSize: 19, lineHeight: 1.3, fontWeight: 800 }}>{SITE.slogan}</h2>
+            {names.appName && <span className="th-hero__kicker">{names.appName.toUpperCase()}</span>}
+            {names.slogan && <h2 style={{ fontSize: 19, lineHeight: 1.3, fontWeight: 800 }}>{names.slogan}</h2>}
           </div>
           <div className="th-stats">
             <div className="th-stat">

@@ -14,13 +14,21 @@ chạm cần sửa (đã áp dụng khi tạo dự án này từ Trà Liên):
 | `Backend/src/app.js` | thẻ `zalo-platform-site-verification` (riêng theo domain, không tái dùng) |
 | `MiniApp/zmp-cli.json`, `MiniApp/.env.example` | `appId` (Zalo Mini App ID — đăng ký mới trong Zalo Mini App Console) |
 | `MiniApp/app-config.json` | `title`/`headerTitle` |
-| `MiniApp/src/data/site.js` | `appName`, `shortName`, `province`, `heroCaption` |
 | `MiniApp/src/data/api-config.js` | domain Backend production (hardcode, không qua .env) |
-| `MiniApp/src/data/services.js`, `quick-links.js` | href URL của xã cũ (trang TTĐT, bản đồ `?ward=...`) |
 | `MiniApp/vite.config.js` | `preview.allowedHosts` |
 | `MiniApp/src/static/*`, `Frontend/AdminWeb/src/images/*` | logo, banner |
-| `Backend/src/services/assistantService.js` | tên xã trong `SYSTEM_PROMPT` |
-| `Frontend/AdminWeb/src/components/layout/Sidebar.jsx`, `LoginPage.jsx`, `DashboardPage.jsx` | chuỗi hiển thị tên xã |
+| `Backend/scripts/seed-site-content.js` | `SITE_INFO` (tên, liên hệ, toạ độ, OA, trợ lý...), Dân số, Du lịch, Văn hóa — **dữ liệu thật của xã mới**, ghi nguồn; chưa xác minh thì để rỗng + TODO |
+| `Backend/src/data/villages.js`, `di-tich.js`, `lanh-dao.js` | danh mục thôn/di tích/lãnh đạo của xã mới (xoá dữ liệu xã cũ) |
+
+### KHÔNG cần sửa khi fork (đọc từ SiteInfo — sửa ở AdminWeb → "Nội dung MiniApp")
+
+Từ 21/12/2026 các file sau không còn chuỗi riêng của xã: `MiniApp/src/components/th/th-ui.jsx`
+(thanh thương hiệu, ảnh đầu trang), mọi `MiniApp/src/pages/*.jsx`, `MiniApp/index.html`,
+`Frontend/AdminWeb/src/components/layout/Sidebar.jsx`, `LoginPage.jsx` (toạ độ + ranh giới),
+`DashboardPage.jsx`, `Frontend/AdminWeb/index.html`, `Backend/src/app.js` (trang
+`/dieu-khoan-su-dung`), `routes/publicFeedback.js` (lời cảm ơn Zalo), `services/cgy1022Service.js`,
+`services/assistantService.js` (prompt), `routes/publicLookup.js` (reverse-geocode), nguồn văn bản.
+Sau khi deploy xã mới: điền các ô ở AdminWeb → "Nội dung MiniApp" (hoặc seed DB mới).
 
 ## Nguyên tắc khi rebrand
 

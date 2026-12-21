@@ -10,17 +10,17 @@ import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
 import logoImg from '@/images/logotuyenhoa.png'
 import '@/styles/login.css'
+import { useSiteInfo } from '@/lib/useSiteInfo'
 
-// Tọa độ trung tâm Xã Tuyên Hóa, tỉnh Quảng Trị.
-// TODO: giá trị GẦN ĐÚNG (vùng huyện Tuyên Hóa cũ) — chưa tra được tọa độ chính
-// xác của xã mới; xác nhận lại trên OSM. Bản đồ vệ tinh vẫn tự fitBounds theo
-// ranh giới tải từ Nominatim (loadBoundary) nên chỉ ảnh hưởng điểm ghim/quả cầu.
-const LAT = 17.85
-const LNG = 105.97
+// Toạ độ trung tâm xã + chuỗi tìm ranh giới (Nominatim) lấy từ SiteInfo
+// (branding.latitude/longitude/boundarySearch — sửa ở "Nội dung MiniApp"), không
+// ghi cứng. Chưa có toạ độ thì quả địa cầu chỉ xoay, không ghim/bay tới đâu.
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const { setAuth } = useAuth()
+  const site = useSiteInfo()
+  const office = site.office || 'UBND xã'
   const [showPwd, setShowPwd] = useState(false)
   const [showNewPwd, setShowNewPwd] = useState(false)
   const [mode, setMode] = useState('login') // 'login' | 'forgot' | 'reset'
@@ -164,26 +164,8 @@ export default function LoginPage() {
     dir.position.set(2.2, 1.0, 2.8)
     scene.add(dir)
 
-    const pos = latLngToVec3(LAT, LNG, 1.01)
-    const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.011, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xffd23f })
-    )
-    dot.position.copy(pos)
-    group.add(dot)
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: makeGlowTexture(), color: 0xffffff, transparent: true,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    }))
-    sprite.scale.set(0.13, 0.13, 1)
-    sprite.position.copy(pos)
-    group.add(sprite)
-    r.current.markerSprite = sprite
-
-    r.current.targetRotY = -Math.atan2(pos.x, pos.z)
-    r.current.targetRotX = Math.atan2(pos.y, Math.sqrt(pos.x * pos.x + pos.z * pos.z))
-    group.rotation.y = r.current.targetRotY - 0.5
     group.rotation.x = 0.12
+    if (r.current.geo) placeMarker(r.current.geo)
 
     bindInteraction(renderer.domElement)
 
@@ -207,6 +189,35 @@ export default function LoginPage() {
       renderer.render(scene, camera)
     }
     animate()
+  }
+
+  // Ghim điểm vàng tại toạ độ xã và xoay quả địa cầu về đó (gọi lại khi SiteInfo tải xong).
+  function placeMarker(geo) {
+    const group = r.current.group
+    if (!group || !geo) return
+    if (r.current.markerDot) group.remove(r.current.markerDot)
+    if (r.current.markerSprite) group.remove(r.current.markerSprite)
+    const pos = latLngToVec3(geo.lat, geo.lng, 1.01)
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.011, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffd23f })
+    )
+    dot.position.copy(pos)
+    group.add(dot)
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeGlowTexture(), color: 0xffffff, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }))
+    sprite.scale.set(0.13, 0.13, 1)
+    sprite.position.copy(pos)
+    group.add(sprite)
+    r.current.markerDot = dot
+    r.current.markerSprite = sprite
+
+    r.current.targetRotY = -Math.atan2(pos.x, pos.z)
+    r.current.targetRotX = Math.atan2(pos.y, Math.sqrt(pos.x * pos.x + pos.z * pos.z))
+    group.rotation.y = r.current.targetRotY - 0.5
+    group.rotation.x = 0.12
   }
 
   function bindInteraction(dom) {
@@ -250,7 +261,7 @@ export default function LoginPage() {
   }
 
   function flyTo() {
-    if (r.current.flying || !r.current.group) return
+    if (r.current.flying || !r.current.group || !r.current.geo) return
     r.current.flying = true
     const g = r.current.group, cam = r.current.camera
     const startY = g.rotation.y, startX = g.rotation.x, startZ = cam.position.z
@@ -290,7 +301,7 @@ export default function LoginPage() {
     setShowMap(false)
     r.current.flying = false
     if (r.current.camera) r.current.camera.position.z = 3.0
-    if (r.current.group) {
+    if (r.current.group && r.current.geo) {
       r.current.group.rotation.y = r.current.targetRotY - 0.5
       r.current.group.rotation.x = 0.12
     }
@@ -302,7 +313,8 @@ export default function LoginPage() {
     const el = mapRef.current
     if (r.current.lmap) { try { r.current.lmap.remove() } catch { /* noop */ } r.current.lmap = null }
 
-    const map = L.map(el, { center: [LAT, LNG], zoom: 13, zoomControl: true, attributionControl: true })
+    const { lat, lng } = r.current.geo
+    const map = L.map(el, { center: [lat, lng], zoom: 13, zoomControl: true, attributionControl: true })
     r.current.lmap = map
 
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -319,14 +331,16 @@ export default function LoginPage() {
       html: '<div style="width:22px;height:22px;background:#2563eb;border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 7px rgba(0,0,0,0.45);"></div>',
       iconSize: [22, 22], iconAnchor: [11, 22],
     })
-    L.marker([LAT, LNG], { icon: pinIcon, interactive: false }).addTo(map)
+    L.marker([lat, lng], { icon: pinIcon, interactive: false }).addTo(map)
 
     loadBoundary(map)
   }
 
   function loadBoundary(map) {
+    const q = r.current.boundarySearch
+    if (!q) return
     const url = 'https://nominatim.openstreetmap.org/search?format=geojson&polygon_geojson=1&limit=1&q=' +
-      encodeURIComponent('Xã Tuyên Hóa, Quảng Trị')
+      encodeURIComponent(q)
     fetch(url, { headers: { Accept: 'application/json' } })
       .then((res) => res.json())
       .then((d) => {
@@ -359,6 +373,15 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // SiteInfo tải xong (hoặc đổi) → cập nhật toạ độ/chuỗi ranh giới và ghim lại điểm.
+  const geoKey = site.geo ? `${site.geo.lat},${site.geo.lng}` : ''
+  useEffect(() => {
+    r.current.geo = site.geo
+    r.current.boundarySearch = site.boundarySearch
+    if (site.geo) placeMarker(site.geo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geoKey, site.boundarySearch])
+
   const isPending = loginMutation.isPending || forgotMutation.isPending || resetMutation.isPending
 
   return (
@@ -372,7 +395,7 @@ export default function LoginPage() {
           <div ref={mapRef} className="login-map-el" />
           <div className="login-map-badge">
             <span className="dash" />
-            <span className="label">Ranh giới xã Tuyên Hóa</span>
+            <span className="label">Ranh giới {site.phrase || 'xã'}</span>
           </div>
         </div>
       )}
@@ -385,11 +408,11 @@ export default function LoginPage() {
         {/* Brand */}
         <div className="login-brand">
           <div className="login-brand-logo">
-            <img src={logoImg} alt="Logo UBND Xã Tuyên Hóa" />
+            <img src={site.logoUrl || logoImg} alt={`Logo ${office}`} />
           </div>
           <div>
-            <div className="login-brand-title">UBND Xã Tuyên Hóa</div>
-            <div className="login-brand-sub">Xã Tuyên Hóa · Tỉnh Quảng Trị</div>
+            <div className="login-brand-title">{office}</div>
+            <div className="login-brand-sub">{[site.title, site.province].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
 
@@ -400,7 +423,7 @@ export default function LoginPage() {
           {mode === 'login' && (
             <>
               <div className="login-card-title">Đăng nhập</div>
-              <div className="login-card-sub">Dành cho cán bộ UBND Xã Tuyên Hóa</div>
+              <div className="login-card-sub">Dành cho cán bộ {office}</div>
 
               <form onSubmit={handleLogin} className="login-form">
                 <div className="login-field">
@@ -586,7 +609,7 @@ export default function LoginPage() {
       {!showMap && (
         <div className="login-globe-hint">
           <Globe2 size={16} color="#ffd23f" />
-          <span>Kéo để xoay • cuộn để phóng to • nhấp vào địa cầu để bay tới Tuyên Hóa</span>
+          <span>Kéo để xoay • cuộn để phóng to{site.geo ? ` • nhấp vào địa cầu để bay tới ${site.communeName || 'xã'}` : ''}</span>
         </div>
       )}
 

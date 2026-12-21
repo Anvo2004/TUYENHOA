@@ -5,6 +5,7 @@ import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
 import { ThPage, ThSection, ThNote, Th3, Ic } from "../components/th/th-ui.jsx";
 import FeedbackHeader from "../components/th/feedback-header.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 const PHONE_RE = /^(0|\+84)[3-9]\d{8}$/;
 const MAX_IMAGES = 5;
@@ -45,6 +46,7 @@ const Req = () => <i> *</i>;
 
 // Màn "Gửi phản ánh" theo bộ giao diện "Tuyên Hóa Số" (03-PhanAnh).
 const ReportFormPage = () => {
+  const { names } = useSite();
   const navigate = useNavigate();
   const [zaloUser, setZaloUser] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -198,7 +200,7 @@ const ReportFormPage = () => {
     const selectedCategory = categories.find((cat) => cat._id === categoryId);
     return (
       <ThPage>
-        <FeedbackHeader active="/phan-anh" desc="Cảm ơn bạn đã gửi phản ánh tới UBND xã Tuyên Hóa." />
+        <FeedbackHeader active="/phan-anh" desc={`Cảm ơn bạn đã gửi phản ánh tới ${names.office || "UBND xã"}.`} />
         <ThSection tight>
           <div className="th-card th-card--lg" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8 }}>
             <span
@@ -378,7 +380,7 @@ const ReportFormPage = () => {
                       setAddress(e.target.value);
                       setLocationMode("manual");
                     }}
-                    placeholder="Số nhà, thôn, xã Tuyên Hóa…"
+                    placeholder={`Số nhà, thôn${names.phrase ? `, ${names.phrase}` : ""}…`}
                   />
                 </span>
                 <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>

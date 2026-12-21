@@ -53,6 +53,21 @@ chạm này.
 
 ## Quy ước khác
 
+- **Không ghi cứng dữ liệu của xã** (tên app/xã/tỉnh, liên hệ, toạ độ, logo, ảnh đầu
+  trang, ID Zalo OA, nội dung trang Dịch vụ, trợ lý, link tra cứu...). Tất cả nằm ở
+  collection `SiteInfo` (1 document) và được sửa ở AdminWeb → **"Nội dung MiniApp"**
+  (`SiteContentPage.jsx`, mảng `GROUPS`); MiniApp đọc qua `useSite()`
+  (`MiniApp/src/data/site-context.jsx`), AdminWeb qua `useSiteInfo()`
+  (`Frontend/AdminWeb/src/lib/useSiteInfo.js`), phía server qua `getSiteIdentity()`
+  (`Backend/src/services/siteIdentity.js`, cache 60s, PUT gọi `invalidate()`). Thiếu
+  dữ liệu thì ẩn hoặc dùng từ chung ("UBND xã"), **không** đặt tên một xã cụ thể làm
+  mặc định. Thêm key mới: khai báo khối trong `models/SiteInfo.js` (Mongoose bỏ key
+  lạ), thêm 1 dòng vào `GROUPS`, giá trị thật vào `SITE_INFO`
+  (`scripts/seed-site-content.js`) và đường dẫn vào `KEYS`
+  (`scripts/backfill-site-info-keys.js` — CI chạy mỗi lần deploy, chỉ ghi key còn
+  thiếu). Danh sách (thôn, thông báo, văn bản...) dùng `SimpleCrudPage.jsx`. Ngoại lệ
+  hợp lệ: secret/token (`.env`), URL/mã tích hợp (`config/index.js`), Mini App ID,
+  `api-config.js`, thẻ xác minh domain, `app-config.json` `title`.
 - Tích hợp ngoài (Cloudinary, Upstash, Zalo OA, CGY1022, Anthropic...)
   luôn tự tắt gracefully khi thiếu config (`isConfigured()` hoặc guard đầu
   hàm) thay vì throw — xem `Backend/src/services/assistantService.js`,

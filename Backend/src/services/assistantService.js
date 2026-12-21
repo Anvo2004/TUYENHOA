@@ -1,5 +1,6 @@
 const Anthropic = require("@anthropic-ai/sdk");
 const config = require("../config");
+const { getSiteIdentity } = require("./siteIdentity");
 const Category = require("../models/Category");
 const Notice = require("../models/Notice");
 const TroCapSchedule = require("../models/TroCapSchedule");
@@ -27,7 +28,8 @@ function isConfigured() {
   return Boolean(config.anthropic.apiKey);
 }
 
-const SYSTEM_PROMPT = `Bạn là Trợ lý số của Mini App "Tuyên Hóa Số" (xã Tuyên Hóa, tỉnh Quảng Trị), giúp người dân hỏi đáp về thủ tục hành chính và thông tin của xã.
+// Tên app/xã/tỉnh lấy từ SiteInfo (services/siteIdentity.js), không ghi cứng.
+const buildSystemPrompt = ({ appName, phrase, province } = {}) => `Bạn là Trợ lý số của Mini App${appName ? ` "${appName}"` : ""}${phrase ? ` của ${phrase}` : ""}${province ? ` (${province})` : ""}, giúp người dân hỏi đáp về thủ tục hành chính và thông tin của xã.
 
 Mini App có các mục sau — khi câu hỏi liên quan, hãy chỉ người dân vào đúng mục thay vì tự đoán quy trình:
 - "Tra cứu hồ sơ TTHC": tra cứu tiến độ hồ sơ đã nộp bằng mã hồ sơ (trên Cổng Dịch vụ công Quốc gia).
@@ -161,7 +163,7 @@ async function ask(question) {
   const response = await anthropic.messages.create({
     model: config.anthropic.model,
     max_tokens: 500,
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(await getSiteIdentity()),
     messages: [{ role: "user", content: userContent }],
   });
 

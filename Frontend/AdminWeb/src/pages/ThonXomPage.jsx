@@ -113,7 +113,7 @@ export default function ThonXomPage() {
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label className="text-xs">Tên thôn *</Label>
-              <Input value={form.ten} onChange={set('ten')} placeholder="VD: Thôn Tiền Phong" required />
+              <Input value={form.ten} onChange={set('ten')} placeholder="VD: Thôn ..." required />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Thứ tự hiển thị</Label>

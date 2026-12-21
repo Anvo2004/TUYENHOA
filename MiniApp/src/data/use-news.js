@@ -9,7 +9,7 @@ const toItem = (it) => ({
   title: it.title,
   date: it.date,
   summary: it.summary,
-  source: it.source || "UBND xã Tuyên Hóa",
+  source: it.source || "", // Backend ghi nguồn theo SiteInfo; trống thì ẩn
   image: it.imageUrl || null,
   link: it.link,
 });

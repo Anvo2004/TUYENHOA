@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import API_BASE_URL from "../data/api-config.js";
 import PCTT_SKILLS from "../data/pctt-skills.js";
 import { openExternal } from "../utils/open-external.js";
 import { callPhone } from "../utils/call-phone.js";
 import { ThPage, ThHeader, ThSection, MoreLink, Th3, Ic, useToast } from "../components/th/th-ui.jsx";
 import { useNewsKind } from "../data/use-news.js";
 import ThNewsRow from "../components/th/news-row.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn Phòng chống thiên tai theo bộ giao diện "Tuyên Hóa Số" (14-PhongChongThienTai).
 // - SOS gọi 112 (Tìm kiếm cứu nạn — số khẩn cấp toàn quốc).
@@ -27,16 +27,11 @@ const VIDEOS = PCTT_SKILLS.flatMap((s) => s.videos.map((v) => ({ ...v, skillId: 
 const PhongChongThienTaiPage = () => {
   const navigate = useNavigate();
   const [toast, showToast] = useToast();
-  const [contact, setContact] = useState({});
+  // Số PCTT, bản đồ số... từ SiteInfo (AdminWeb → Nội dung MiniApp).
+  const { contact, names } = useSite();
   const phonesRef = useRef(null);
   const pcttNews = useNewsKind("pctt", 5);
 
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/api/public/site-info`)
-      .then((res) => res.json())
-      .then((d) => setContact(d?.contact || {}))
-      .catch(() => setContact({}));
-  }, []);
 
   const tiles = [
     { icon: "hotline", label: "Danh bạ PCTT", onClick: () => phonesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }) },
@@ -52,7 +47,7 @@ const PhongChongThienTaiPage = () => {
     <ThPage>
       <ThHeader
         title="Phòng chống thiên tai"
-        desc="Thông tin, kỹ năng và cảnh báo phòng chống thiên tai cho người dân xã Tuyên Hóa."
+        desc={`Thông tin, kỹ năng và cảnh báo phòng chống thiên tai cho người dân${names.phrase ? ` ${names.phrase}` : ""}.`}
         art="thien-tai"
       />
 

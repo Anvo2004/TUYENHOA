@@ -14,7 +14,7 @@ const vanBanSchema = new mongoose.Schema({
     enum: ["quy-dinh", "chinh-sach", "thong-bao", "khac"],
     default: "khac",
   },
-  source: { type: String, default: "Cổng TTĐT xã Tuyên Hóa" },
+  source: { type: String, default: "" }, // nơi cào ghi "Cổng TTĐT <xã>" theo SiteInfo
   crawledAt: { type: Date, default: Date.now },
 });
 

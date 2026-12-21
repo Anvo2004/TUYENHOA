@@ -7,7 +7,7 @@ import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import { callPhone } from "../utils/call-phone.js";
 import logo from "../static/logo-tuyenhoa.png";
-import SITE from "../data/site.js";
+import { useSite, lowerFirst } from "../data/site-context.jsx";
 
 // Màn Liên hệ theo bộ giao diện "Tuyên Hóa Số" (05-LienHe). Dữ liệu từ
 // SiteInfo (MongoDB): contact.{officeName,address,website,email,workHours,
@@ -82,24 +82,19 @@ const QuickCard = ({ icon, title, desc, onClick }) => (
 const ContactPage = () => {
   const navigate = useNavigate();
   const [toast, showToast] = useToast();
-  const [siteInfo, setSiteInfo] = useState(null);
+  // Liên hệ/OA/tên xã từ SiteInfo (data/site-context.jsx — AdminWeb → Nội dung MiniApp).
+  const { contact: c, zaloOA: oa, names, loaded } = useSite();
   const [danSo, setDanSo] = useState({});
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/public/site-info`)
-      .then((res) => res.json())
-      .then((data) => setSiteInfo(data || {}))
-      .catch(() => setSiteInfo({}));
     fetch(`${API_BASE_URL}/api/public/dan-so`)
       .then((res) => res.json())
       .then((data) => setDanSo(data || {}))
       .catch(() => setDanSo({}));
   }, []);
 
-  const c = siteInfo?.contact || {};
-  const oa = siteInfo?.zaloOA || {};
   const police = c.policeStation || {};
-  const officeName = c.officeName || SITE.office;
+  const officeName = names.office || "UBND xã";
   const openStatus = getOpenStatus(c.workHours);
 
   async function copyEmail() {
@@ -134,20 +129,20 @@ const ContactPage = () => {
       <ThHeader
         tab
         title="Liên hệ & Hỗ trợ"
-        desc={`Luôn sẵn sàng hỗ trợ người dân · ${officeName}, ${SITE.province.replace(/^T/, "t")}`}
+        desc={`Luôn sẵn sàng hỗ trợ người dân · ${officeName}${names.province ? `, ${lowerFirst(names.province)}` : ""}`}
         art="tai-nghe"
       />
 
       <section className="th-card th-card--float th-float">
-        {siteInfo === null ? (
+        {!loaded ? (
           <div className="th-spin" />
         ) : (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 12 }}>
-              <img src={logo} alt="" width="52" height="52" className="th-logo" style={{ boxShadow: "0 6px 14px rgba(6,24,90,.18)" }} />
+              <img src={names.logoUrl || logo} alt="" width="52" height="52" className="th-logo" style={{ boxShadow: "0 6px 14px rgba(6,24,90,.18)" }} />
               <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                 <b style={{ fontSize: 16.5, fontWeight: 800 }}>{officeName}</b>
-                <span className="th-sub">{SITE.province}</span>
+                {names.province && <span className="th-sub">{names.province}</span>}
                 {openStatus && (
                   <span className={`th-pill th-pill--dot ${openStatus.open ? "th-pill--teal" : "th-pill--amber"}`} style={{ alignSelf: "flex-start", marginTop: 2 }}>
                     {openStatus.open ? `Đang làm việc · đến ${openStatus.closeLabel}` : "Ngoài giờ làm việc"}

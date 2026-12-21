@@ -9,6 +9,7 @@ const { checkRateLimit } = require("../utils/rateLimit");
 const { PUBLIC_FIELDS, toPublicView } = require("../services/feedbackPublicView");
 const cgy1022 = require("../services/cgy1022Service");
 const { nextFeedbackCode } = require("../services/feedbackCodeService");
+const { getSiteIdentity } = require("../services/siteIdentity");
 
 const router = express.Router();
 
@@ -91,9 +92,11 @@ router.post("/feedbacks", upload.array("images", 5), async (req, res) => {
   // Lời cảm ơn gửi ngay. Mã tự cấp thì kèm luôn; mã 1022 sẽ nhắn riêng khi cổng cấp.
   // Best-effort: Zalo API trục trặc cũng không được làm hỏng lượt gửi của người dân.
   try {
+    // Tên đơn vị lấy từ SiteInfo (AdminWeb → Nội dung MiniApp) — không ghi cứng tên xã.
+    const officeName = (await getSiteIdentity()).office || "UBND xã";
     await sendZaloText(
       userId,
-      `Cảm ơn bạn đã gửi phản ánh tới UBND xã Tuyên Hóa.\n${
+      `Cảm ơn bạn đã gửi phản ánh tới ${officeName}.\n${
         localCode ? `🆔 Mã phản ánh: ${localCode}\n` : ""
       }Lĩnh vực: ${category?.name || "Chưa phân loại"}\n${
         imageUrls.length ? `Đã đính kèm ${imageUrls.length} ảnh.\n` : ""

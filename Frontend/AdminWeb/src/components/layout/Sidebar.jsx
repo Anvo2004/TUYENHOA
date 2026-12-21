@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, MessageSquare, Users, LogOut, Settings, Send, Wallet, Stethoscope, FileText, LayoutGrid, Award, Home, Landmark, UserRound } from 'lucide-react'
+import { LayoutDashboard, MessageSquare, Users, LogOut, Settings, Send, Wallet, Stethoscope, FileText, LayoutGrid, Award, Home, Landmark, UserRound, SlidersHorizontal, Megaphone, ScrollText } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import logoImg from '@/images/logotuyenhoa.png'
+import { useSiteInfo } from '@/lib/useSiteInfo'
 
 const ROLE_LABELS = {
   superadmin:  'Lãnh đạo Ủy ban',
@@ -41,6 +42,7 @@ function NavItem({ to, icon: Icon, label }) {
 
 export default function Sidebar() {
   const { user, logout } = useAuth()
+  const site = useSiteInfo()
 
   return (
     <aside
@@ -54,10 +56,10 @@ export default function Sidebar() {
       {/* Brand */}
       <div className="relative flex items-center gap-3 px-5 py-5 border-b border-white/8">
         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl bg-white shadow-lg shadow-blue-800/40">
-          <img src={logoImg} alt="Logo Xã Tuyên Hóa" className="h-full w-full object-contain p-0.5" />
+          <img src={site.logoUrl || logoImg} alt={`Logo ${site.office || 'UBND xã'}`} className="h-full w-full object-contain p-0.5" />
         </div>
         <div className="min-w-0">
-          <p className="text-white text-sm font-bold leading-tight truncate">UBND Xã Tuyên Hóa</p>
+          <p className="text-white text-sm font-bold leading-tight truncate">{site.office || 'UBND xã'}</p>
           <p className="text-blue-200/70 text-[11px] mt-0.5 leading-snug">
             Hệ thống tiếp nhận Phản ánh góp ý và Gửi thông tin thông báo, cảnh báo đến người dân
           </p>
@@ -74,12 +76,15 @@ export default function Sidebar() {
           <NavItem to="/feedbacks"  icon={MessageSquare}   label="Góp ý & Phản ánh" />
           <NavItem to="/tro-cap"    icon={Wallet}          label="Lịch chi trả trợ cấp" />
           <NavItem to="/lich-y-te"  icon={Stethoscope}     label="Lịch y tế" />
+          <NavItem to="/thong-bao"  icon={Megaphone}       label="Thông báo" />
+          <NavItem to="/van-ban"    icon={ScrollText}      label="Văn bản - Chính sách" />
           <NavItem to="/thu-tuc-hanh-chinh" icon={FileText} label="Thủ tục hành chính" />
           <NavItem to="/cong-dan" icon={Award} label="Công dân & Tích điểm" />
           <NavItem to="/thon-xom" icon={Home} label="Thôn xóm" />
           <NavItem to="/lanh-dao" icon={UserRound} label="Lãnh đạo xã" />
           <NavItem to="/di-tich" icon={Landmark} label="Di tích lịch sử" />
           <NavItem to="/app-links" icon={LayoutGrid} label="Icon & liên kết MiniApp" />
+          <NavItem to="/site-content" icon={SlidersHorizontal} label="Nội dung MiniApp" />
         </div>
 
         {user?.role === 'superadmin' && (

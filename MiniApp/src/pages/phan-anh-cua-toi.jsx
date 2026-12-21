@@ -3,6 +3,7 @@ import { getAccessToken } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { ThPage, ThSection, ThChips, ThEmpty, Th3, Ic } from "../components/th/th-ui.jsx";
 import FeedbackHeader, { categoryIcon } from "../components/th/feedback-header.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn "Phản ánh của tôi" theo bộ giao diện "Tuyên Hóa Số" (04-PhanAnhCuaToi).
 // Backend nhận diện người dùng qua access token Zalo, không qua userId client
@@ -37,6 +38,7 @@ function deadlineText(deadline, status) {
 }
 
 const ReportCard = ({ item, open, onToggle }) => {
+  const { names } = useSite();
   const dl = deadlineText(item.deadline, item.status);
   const step = STEP_OF[item.status] || 1;
   return (
@@ -133,7 +135,7 @@ const ReportCard = ({ item, open, onToggle }) => {
 
           {item.response ? (
             <div style={{ padding: "12px 14px", borderRadius: 16, background: "#E6F8F5", border: "1px solid #C3EDE6" }}>
-              <b style={{ fontSize: 13.5, color: "var(--th-teal-dk)" }}>Phản hồi của UBND xã Tuyên Hóa</b>
+              <b style={{ fontSize: 13.5, color: "var(--th-teal-dk)" }}>Phản hồi của {names.office || "UBND xã"}</b>
               <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{item.response.text}</p>
               {item.response.sentAt && (
                 <span className="th-meta" style={{ display: "block", marginTop: 6 }}>

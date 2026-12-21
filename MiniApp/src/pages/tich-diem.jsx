@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useSite } from "../data/site-context.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
 import { getUserInfo } from "zmp-sdk/apis";
-import SITE from "../data/site.js";
 import XIcon from "../components/ns/ns-extra-icons.jsx";
 import Icon3 from "../components/ns/ns-icons3d.jsx";
 import { css } from "../components/ns/ns-util.js";
@@ -14,9 +14,8 @@ import {
   TYPE_LABELS,
 } from "../data/citizen.js";
 
-// Giao diện port từ Mini App Nông Sơn, logic/API giữ nguyên của Tuyên Hóa. Xem
-// ghi chú ở pages/cong-dan.jsx về việc thay useSite() bằng data/site.js tĩnh.
-const n = { appName: SITE.appName };
+// Giao diện port từ Mini App Nông Sơn, logic/API giữ nguyên. Tên app lấy từ SiteInfo
+// (useSite — data/site-context.jsx), không ghi cứng.
 
 const TABS = [
   { key: "nhat-ky", label: "Nhật ký" },
@@ -32,6 +31,7 @@ const RankBadge = ({ idx, size = 46 }) => (
 );
 
 const TichDiemPage = () => {
+  const n = useSite().names;
   const location = useLocation();
   const navigate = useNavigate();
   const [tab, setTab] = useState(location.state?.tab || "nhat-ky");

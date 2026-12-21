@@ -20,6 +20,9 @@ import CongDanPage from '@/pages/CongDanPage'
 import ThonXomPage from '@/pages/ThonXomPage'
 import DiTichPage from '@/pages/DiTichPage'
 import LanhDaoPage from '@/pages/LanhDaoPage'
+import SiteContentPage from '@/pages/SiteContentPage'
+import ThongBaoPage from '@/pages/ThongBaoPage'
+import VanBanPage from '@/pages/VanBanPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +51,9 @@ export default function App() {
                 <Route path="/thon-xom" element={<ThonXomPage />} />
                 <Route path="/di-tich" element={<DiTichPage />} />
                 <Route path="/lanh-dao" element={<LanhDaoPage />} />
+                <Route path="/site-content" element={<SiteContentPage />} />
+                <Route path="/thong-bao" element={<ThongBaoPage />} />
+                <Route path="/van-ban" element={<VanBanPage />} />
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/users/new" element={<UserFormPage />} />
                 <Route path="/users/:id/edit" element={<UserFormPage />} />

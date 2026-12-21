@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { scanQRCode } from "zmp-sdk/apis";
 import { openExternal } from "../utils/open-external.js";
 import { ThPage, ThHeader, ThSection, ThNote, Th3, Ic, useToast } from "../components/th/th-ui.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn Tra cứu hồ sơ theo bộ giao diện "Tuyên Hóa Số" (15-TraCuuHoSo).
 // Xã CHƯA có API tra cứu hồ sơ một cửa (bản Trà Liên đã bỏ IOCTC; hệ thống một
@@ -10,7 +11,9 @@ import { ThPage, ThHeader, ThSection, ThNote, Th3, Ic, useToast } from "../compo
 // bấm "Tra cứu" sẽ sao chép mã rồi mở Cổng Dịch vụ công Quốc gia để người dân
 // dán mã vào. Ô "Mã bảo mật" và khối "Kết quả tra cứu" của bản thiết kế chờ có
 // API thật (xem docs/SETUP_CHECKLIST.md).
-const DVC_URL = "https://dichvucong.gov.vn/tra-cuu-ho-so";
+// Link tra cứu lấy từ SiteInfo.links.traCuuHoSo (AdminWeb → Nội dung MiniApp); trống
+// thì dùng trang tra cứu của Cổng DVC Quốc gia (dùng chung toàn quốc, không riêng xã).
+const DVC_FALLBACK = "https://dichvucong.gov.vn/tra-cuu-ho-so";
 
 async function copy(text) {
   try {
@@ -25,6 +28,7 @@ async function copy(text) {
 }
 
 const TraCuuHoSoPage = () => {
+  const { links } = useSite();
   const location = useLocation();
   const [maHoSo, setMaHoSo] = useState(location.state?.prefillMaHoSo || "");
   const [toast, showToast] = useToast();
@@ -32,7 +36,7 @@ const TraCuuHoSoPage = () => {
   const lookup = async (code = maHoSo) => {
     const v = code.trim();
     if (v && (await copy(v))) showToast("Đã sao chép mã hồ sơ — dán vào ô tra cứu trên Cổng DVC");
-    openExternal(DVC_URL);
+    openExternal(links.traCuuHoSo || DVC_FALLBACK);
   };
 
   useEffect(() => {

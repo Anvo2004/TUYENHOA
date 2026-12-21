@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Page, Header, Box } from "zmp-ui";
 import API_BASE_URL from "../data/api-config.js";
 import HeroIcon from "../components/ns/hero-icon.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 function fmt(n) {
   if (n === null || n === undefined) return null;
@@ -9,6 +10,7 @@ function fmt(n) {
 }
 
 const ThonXomPage = () => {
+  const { names } = useSite();
   const [keyword, setKeyword] = useState("");
   const [thonXom, setThonXom] = useState([]);
   const [danSo, setDanSo] = useState({});
@@ -46,7 +48,7 @@ const ThonXomPage = () => {
       <div className="lookup-hero">
         <span className="lookup-hero__icon"><HeroIcon e="🏘️" /></span>
         <div className="lookup-hero__title">Thôn xóm</div>
-        <div className="lookup-hero__desc">Danh sách thôn thuộc xã Tuyên Hóa</div>
+        <div className="lookup-hero__desc">Danh sách thôn thuộc {names.phrase || "xã"}</div>
 
         <div className="lookup-hero__stats">
           <div className="lookup-hero__stat">

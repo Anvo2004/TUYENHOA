@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useSite } from "../data/site-context.jsx";
 import { useNavigate } from "react-router-dom";
 import { Sheet } from "zmp-ui";
 import {
@@ -10,7 +11,6 @@ import {
   createShortcut,
 } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
-import SITE from "../data/site.js";
 import logo from "../static/logo-tuyenhoa.png";
 import { ThPage, ThHeader, ThSection, Th3, Ic, useToast } from "../components/th/th-ui.jsx";
 import {
@@ -32,7 +32,6 @@ import {
 // Tab "Cá nhân" theo bộ giao diện "Tuyên Hóa Số": chưa liên kết → màn "Công dân
 // số" xin phép (06-CongDan); đã liên kết → hồ sơ, điểm, OA, mã giới thiệu,
 // tiện ích (07-CaNhan). Logic/API giữ nguyên (data/citizen.js).
-const OFFICE = SITE.office;
 const FOLLOWED_KEY = "tuyenhoa_oa_followed";
 const MAX_INLINE_VILLAGES = 8;
 
@@ -89,6 +88,9 @@ const VillageChip = ({ on, children, onClick, disabled }) => (
 );
 
 const CitizenPage = () => {
+  const { names } = useSite();
+  const OFFICE = names.office || "UBND xã";
+  const appName = names.appName || "Mini App";
   const navigate = useNavigate();
   const [citizen, setCitizen] = useState(null);
   const [program, setProgram] = useState(null);
@@ -233,9 +235,9 @@ const CitizenPage = () => {
       await openShareSheet({
         type: "zmp_deep_link",
         data: {
-          title: SITE.appName,
+          title: appName,
           description: `Ứng dụng của ${OFFICE}. Nhập mã giới thiệu ${citizen.referralCode} để nhận điểm thưởng.`,
-          thumbnail: `${API_BASE_URL}/brand/logo-tuyenhoa.png`,
+          thumbnail: names.logoUrl || `${API_BASE_URL}/brand/logo-tuyenhoa.png`,
           path: `/?ref=${citizen.referralCode}`,
         },
       });
@@ -317,7 +319,7 @@ const CitizenPage = () => {
           <div style={{ textAlign: "center", marginTop: 12 }}>
             <h2 style={{ fontSize: 18, fontWeight: 800 }}>Liên kết tài khoản Zalo</h2>
             <p className="th-sub" style={{ marginTop: 2 }}>
-              {SITE.appName} cần bạn cho phép:
+              {appName} cần bạn cho phép:
             </p>
           </div>
           <ul style={{ margin: "14px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -533,7 +535,7 @@ const CitizenPage = () => {
             </button>
           </div>
           <p style={{ margin: "10px 0 0", padding: "10px 12px", borderRadius: 12, background: "#F3F7FF", fontSize: 12.5, lineHeight: 1.5, color: "var(--th-sub)" }}>
-            Mời người thân dùng {SITE.appName} để cùng nhận điểm thưởng.
+            Mời người thân dùng {appName} để cùng nhận điểm thưởng.
           </p>
         </div>
       </ThSection>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { useSite } from "../data/site-context.jsx";
 import { getAccessToken } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
-import SITE from "../data/site.js";
 import { fmtInt, fmtDec } from "../components/ns/ns-util.js";
 import {
   ThPage,
@@ -17,12 +17,13 @@ import {
 } from "../components/th/th-ui.jsx";
 
 // Màn Cổng dữ liệu theo bộ giao diện "Tuyên Hóa Số" (16-CongDuLieu):
-// - Số liệu chung: /api/public/dan-so + số xã hợp nhất (data/site.js).
+// - Số liệu chung: /api/public/dan-so + số xã hợp nhất (SiteInfo.branding.mergedFrom).
 // - Bộ dữ liệu mở: AppLink section=data (cán bộ thêm qua AdminWeb: tên, mô tả,
 //   định dạng ở "badge", link tải ở "href").
 // - Khảo sát nhu cầu: POST /api/public/khao-sat (định danh bằng access token
 //   Zalo, mỗi người 1 phiếu, gửi lại = đổi lựa chọn) — thống kê ở AdminWeb.
 const CongDuLieuPage = () => {
+  const { names } = useSite();
   const [toast, showToast] = useToast();
   const openLink = useOpenLink(() => showToast("Bộ dữ liệu đang được cập nhật"));
   const datasets = useAppLinks("data");
@@ -66,7 +67,7 @@ const CongDuLieuPage = () => {
 
   return (
     <ThPage>
-      <ThHeader title="Cổng dữ liệu" desc="Dữ liệu mở của xã Tuyên Hóa và khảo sát nhu cầu của người dân." art="cong-du-lieu" />
+      <ThHeader title="Cổng dữ liệu" desc={`Dữ liệu mở của ${names.phrase || "xã"} và khảo sát nhu cầu của người dân.`} art="cong-du-lieu" />
 
       <section className="th-hero th-float" style={{ padding: 16 }}>
         <span className="th-hero__kicker">SỐ LIỆU CHUNG</span>
@@ -79,10 +80,12 @@ const CongDuLieuPage = () => {
             <strong>{fmtDec(danSo.dienTichKm2)}</strong>
             <span>Diện tích (km²)</span>
           </div>
-          <div className="th-stat">
-            <strong>{SITE.mergedFrom.length}</strong>
-            <span>Xã hợp nhất</span>
-          </div>
+          {names.mergedFrom.length > 0 && (
+            <div className="th-stat">
+              <strong>{names.mergedFrom.length}</strong>
+              <span>Xã hợp nhất</span>
+            </div>
+          )}
         </div>
       </section>
 

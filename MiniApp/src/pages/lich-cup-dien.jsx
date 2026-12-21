@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import API_BASE_URL from "../data/api-config.js";
 import { ThPage, ThHeader, ThSection, ThSelect, ThEmpty, Ic } from "../components/th/th-ui.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn Lịch cắt điện theo bộ giao diện "Tuyên Hóa Số" (08-LichCatDien). Dữ liệu
 // đồng bộ tự động từ EVN CPC / xenvn (catDienService.js) — chưa cấu hình điện
@@ -85,6 +86,7 @@ const OutageCard = ({ item }) => {
 };
 
 const LichCupDienPage = () => {
+  const { names } = useSite();
   const [stations, setStations] = useState([]);
   const [station, setStation] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
@@ -128,7 +130,7 @@ const LichCupDienPage = () => {
     <ThPage>
       <ThHeader
         title="Lịch cắt điện"
-        desc="Lịch tạm ngừng cung cấp điện trên địa bàn xã Tuyên Hóa (nguồn: Điện lực, EVN CPC)."
+        desc={`Lịch tạm ngừng cung cấp điện trên địa bàn ${names.phrase || "xã"} (nguồn: Điện lực, EVN CPC).`}
         art="lich-cat-dien"
       />
 

@@ -5,10 +5,12 @@ import API_BASE_URL from "../data/api-config.js";
 import { ThPage, Th3, Ic } from "../components/th/th-ui.jsx";
 import logo from "../static/logo-tuyenhoa.png";
 import { thIcon } from "../components/th/th-icons.js";
+import { useSite } from "../data/site-context.jsx";
 
 // Màn Trợ lý AI theo bộ giao diện "Tuyên Hóa Số" (13-TroLyAI) — hỏi đáp ngay
 // trong Mini App qua POST /api/public/assistant/ask (Backend gọi Claude API,
 // tự trả 503 khi chưa cấu hình ANTHROPIC_API_KEY).
+// Mặc định chung khi SiteInfo.assistant chưa có (AdminWeb → Nội dung MiniApp → "Trợ lý AI").
 const SUGGESTIONS = [
   "Tra cứu hồ sơ một cửa",
   "Lịch cắt điện tuần này",
@@ -31,6 +33,11 @@ const Bot = () => (
 );
 
 const AssistantPage = () => {
+  const { names, assistant } = useSite();
+  const botName = assistant.name || "Trợ lý AI";
+  const pick = (v, def) => (Array.isArray(v) && v.filter(Boolean).length ? v.filter(Boolean) : def);
+  const capabilities = pick(assistant.topics, CAPABILITIES);
+  const suggestions = pick(assistant.suggestions, SUGGESTIONS);
   const navigate = useNavigate();
   const [zaloUser, setZaloUser] = useState(null);
   const [input, setInput] = useState("");
@@ -81,7 +88,7 @@ const AssistantPage = () => {
             <button type="button" aria-label="Quay lại" className="th-glassbtn" onClick={() => navigate(-1)}>
               <Ic n="back" size={19} sw={2.4} color="#fff" />
             </button>
-            <img src={logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
+            <img src={names.logoUrl || logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
             <span className="th-brand-sm">TRỢ LÝ CÔNG DÂN SỐ</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -100,7 +107,7 @@ const AssistantPage = () => {
               <Th3 name="tro-ly-ai" size={40} />
             </span>
             <span style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <h1 style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>Trợ lý AI Tuyên Hóa</h1>
+              <h1 style={{ fontSize: 20, fontWeight: 800, color: "#fff" }}>{botName}</h1>
               <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "rgba(255,255,255,.9)" }}>
                 <i style={{ width: 8, height: 8, borderRadius: "50%", background: "#34D399", boxShadow: "0 0 0 3px rgba(52,211,153,.25)" }} />
                 Trực tuyến 24/7
@@ -116,9 +123,9 @@ const AssistantPage = () => {
         <div className="th-msg">
           <Bot />
           <div className="th-msg__b" style={{ whiteSpace: "normal" }}>
-            Xin chào! Tôi là Trợ lý AI của UBND xã Tuyên Hóa. Tôi có thể hỗ trợ bạn:
+            Xin chào! Tôi là Trợ lý AI của {names.office || "UBND xã"}. Tôi có thể hỗ trợ bạn:
             <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
-              {CAPABILITIES.map((c) => (
+              {capabilities.map((c) => (
                 <li key={c} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 18, height: 18, borderRadius: "50%", background: "#E1F6F3", color: "#0F766E", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <Ic n="check" size={11} sw={3} />
@@ -162,7 +169,7 @@ const AssistantPage = () => {
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 6 }}>
             <span className="th-label">Gợi ý câu hỏi</span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {SUGGESTIONS.map((s) => (
+              {suggestions.map((s) => (
                 <button key={s} type="button" className="th-chip" style={{ color: "var(--th-primary)", borderColor: "#C9D7F8", display: "flex", alignItems: "center", gap: 6 }} onClick={() => sendQuestion(s)}>
                   <Ic n="search" size={14} sw={2.2} />
                   {s}

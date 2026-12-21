@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { Page, Header, Box } from "zmp-ui";
 import IDEAS, { IDEA_FIELDS, IDEA_STATS } from "../data/ideas.js";
 import HeroIcon from "../components/ns/hero-icon.jsx";
+import { useSite } from "../data/site-context.jsx";
 
 const IdeasPage = () => {
+  const { names } = useSite();
   const [tab, setTab] = useState("view");
   const [form, setForm] = useState({
     name: "",
@@ -30,7 +32,7 @@ const IdeasPage = () => {
         <span className="ideas-hero__icon"><HeroIcon e="💡" /></span>
         <div className="ideas-hero__title">Người dân hiến kế</div>
         <div className="ideas-hero__desc">
-          Đóng góp ý kiến, sáng kiến xây dựng xã Tuyên Hóa ngày càng văn
+          Đóng góp ý kiến, sáng kiến xây dựng {names.phrase || "quê hương"} ngày càng văn
           minh, hiện đại
         </div>
       </div>

@@ -5,6 +5,7 @@ const { prepareMiniAppLinks } = require("../utils/miniAppLinks");
 const catDienService = require("../services/catDienService");
 const vanBanService = require("../services/vanBanTuyenHoaService");
 const newsScrapeService = require("../services/newsScrapeService");
+const { getSiteIdentity } = require("../services/siteIdentity");
 const TroCapSchedule = require("../models/TroCapSchedule");
 const LichYTe = require("../models/LichYTe");
 const Notice = require("../models/Notice");
@@ -221,15 +222,16 @@ router.get("/reverse-geocode", async (req, res) => {
     return res.status(400).json({ error: "Thiếu hoặc sai toạ độ lat/lng" });
   }
 
-  const FALLBACK = `xã Tuyên Hóa, tỉnh Quảng Trị`;
+  // "Xã ..., Tỉnh ..." từ SiteInfo — không ghi cứng tên xã; chưa có thì chỉ dùng kết quả OSM.
+  const FALLBACK = (await getSiteIdentity()).location;
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&accept-language=vi&zoom=16`;
     const r = await fetch(url, {
-      headers: { "User-Agent": "UBND-TuyenHoa-MiniApp/1.0" },
+      headers: { "User-Agent": "UBND-Xa-MiniApp/1.0" },
     });
     const data = await r.json();
     const detail = pickLocalDetail(data.address);
-    const address = detail ? `${detail}, ${FALLBACK}` : data.display_name || FALLBACK;
+    const address = detail ? [detail, FALLBACK].filter(Boolean).join(", ") : data.display_name || FALLBACK;
     res.json({ address });
   } catch (err) {
     console.warn("[ReverseGeocode] Lỗi:", err.message);

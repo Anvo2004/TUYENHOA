@@ -285,6 +285,9 @@ const SITE_INFO = {
     mapUrl: "",
   },
   zaloOA: {
+    // ID Official Account "UBND xã Tuyên Hóa" — Zalo OpenAPI /v2.0/oa/getoa (21/12/2026),
+    // dùng cho nút "Nhắn Zalo OA" ở trang Liên hệ.
+    id: "2122960456450113020",
     name: "UBND xã Tuyên Hóa",
     description: "Nhận thông báo, tin tức mới nhất từ chính quyền.",
   },
@@ -292,6 +295,47 @@ const SITE_INFO = {
     href: "",
     title: "Chuyển đổi số xã Tuyên Hóa",
     tags: ["Chính quyền số", "Kinh tế số", "Xã hội số"],
+  },
+  // Nhận diện xã — MiniApp/AdminWeb/tin nhắn Zalo đọc từ đây, không ghi cứng trong code.
+  branding: {
+    appName: "Tuyên Hóa Số", // tên đăng ký trên Zalo Mini App Console (MiniApp/app-config.json)
+    shortName: "Tuyên Hóa Số",
+    unitType: "xã",
+    communeName: "Tuyên Hóa", // NQ 1680/NQ-UBTVQH15 (sáp nhập từ 01/7/2025)
+    province: "Tỉnh Quảng Trị",
+    provinceShort: "Quảng Trị",
+    badge: "Chính quyền số gần dân", // bộ giao diện TuyenHoaSo-XanhDuong
+    slogan: "Tuyên Hóa – khát vọng vươn lên", // bộ giao diện TuyenHoaSo-XanhDuong (thẻ đầu Trang chủ)
+    mergedFrom: ["Tiến Hóa", "Châu Hóa", "Cao Quảng", "Văn Hóa"], // NQ 1680/NQ-UBTVQH15
+    logoUrl: "", // trống = logo đóng gói sẵn trong MiniApp/AdminWeb
+    heroImages: [], // trống = 3 ảnh đầu trang có sẵn trong MiniApp
+    // Trung tâm xã — điểm đại diện ranh giới hành chính "Xã Tuyên Hóa, Tỉnh Quảng Trị"
+    // trên OpenStreetMap (relation, tra Nominatim 21/12/2026). Dùng cho quả địa cầu +
+    // bản đồ ranh giới ở trang đăng nhập AdminWeb.
+    latitude: 17.801465,
+    longitude: 106.2289066,
+    boundarySearch: "Xã Tuyên Hóa, Quảng Trị",
+  },
+  // Trang Dịch vụ (MiniApp): 3 nhãn lợi ích + các bước nộp hồ sơ trực tuyến.
+  servicesGuide: {
+    perks: ["Nộp hồ sơ 24/7", "Đăng nhập VNeID", "Nhận kết quả tại nhà"],
+    steps: [
+      { title: "Chọn dịch vụ", desc: "Chọn dịch vụ cần thực hiện bên dưới" },
+      { title: "Đăng nhập", desc: "Bằng tài khoản VNeID hoặc số CCCD" },
+      { title: "Nộp hồ sơ", desc: "Điền thông tin và nộp hồ sơ trực tuyến" },
+      { title: "Nhận kết quả", desc: "Qua bưu điện hoặc tải về bản điện tử" },
+    ],
+  },
+  // Trợ lý AI (Backend gọi Claude API — cần ANTHROPIC_API_KEY trong .env).
+  assistant: {
+    name: "Trợ lý AI Tuyên Hóa",
+    topics: ["Tra cứu thủ tục và tiến độ hồ sơ", "Hướng dẫn nộp hồ sơ trực tuyến", "Hỏi đáp chính sách, pháp luật"],
+    suggestions: ["Tra cứu hồ sơ một cửa", "Lịch cắt điện tuần này", "Đăng ký kết hôn cần gì?", "Trợ cấp người cao tuổi"],
+  },
+  // Liên kết ngoài dùng trong app (không phải icon "Tiện ích" — cái đó ở AppLink).
+  links: {
+    // Xã chưa có API tra cứu hồ sơ một cửa → mở Cổng DVC Quốc gia.
+    traCuuHoSo: "https://dichvucong.gov.vn/tra-cuu-ho-so",
   },
 };
 

@@ -106,6 +106,19 @@ Dự án fork từ MINIAPP_TRALIEN (2026-11-10). Mọi giá trị đặc thù c�
 
 ## 5. Nội dung & liên kết (seed + AdminWeb)
 
+- [x] **Không ghi cứng dữ liệu xã** (21/12/2026): tên app/xã/tỉnh, liên hệ, toạ độ,
+  logo, ảnh đầu trang, ID OA, trang Dịch vụ, Trợ lý AI, link tra cứu hồ sơ, Du lịch,
+  Văn hóa, Dân số đều sửa ở AdminWeb → **Nội dung MiniApp**; thông báo, văn bản, thôn
+  có trang riêng. MiniApp/AdminWeb/tin nhắn Zalo đổi theo ngay, không build lại.
+  Giá trị đã điền (nguồn): tên/tỉnh theo NQ 1680/NQ-UBTVQH15; toạ độ 17.801465,
+  106.2289066 = ranh giới "Xã Tuyên Hóa, Tỉnh Quảng Trị" trên OpenStreetMap (Nominatim
+  21/12/2026); ID OA 2122960456450113020 (Zalo OpenAPI getoa 21/12/2026); khẩu hiệu,
+  nhãn theo bộ giao diện TuyenHoaSo-XanhDuong.
+- [ ] Còn trống, cán bộ điền ở "Nội dung MiniApp" khi có: **Link bản đồ số / chỉ
+  đường** (`contact.mapUrl` — nút "Chỉ đường", "Bản đồ số" PCTT đang báo "đang cập
+  nhật"), **Số Ban Chỉ huy PCTT** (`contact.pcttPhone`), Hotline phụ, Link logo /
+  Ảnh đầu trang (trống = dùng ảnh có sẵn trong app). Giờ làm việc đang theo bộ thiết
+  kế — xác nhận giờ thật.
 - [x] `node Backend/scripts/seed.js` — tài khoản `admin / Admin@123` (**đổi ngay**)
   + 6 lĩnh vực phản ánh theo bộ thiết kế.
 - [ ] `node Backend/scripts/seed-site-content.js` — DanSo, SiteInfo (liên hệ

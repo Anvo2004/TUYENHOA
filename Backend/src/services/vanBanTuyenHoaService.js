@@ -1,5 +1,6 @@
 const config = require("../config");
 const VanBan = require("../models/VanBan");
+const { getSiteIdentity } = require("./siteIdentity");
 
 // ============================================================
 // Cào "Văn bản" (thực chất là menu tổng hợp: Văn bản Đảng ủy/HĐND/UBND/Mặt
@@ -30,7 +31,7 @@ function toAbsoluteUrl(href, base) {
 async function fetchListing() {
   const cheerio = require("cheerio");
   const res = await fetch(config.vanBanSourceUrl, {
-    headers: { "User-Agent": "Mozilla/5.0 (UBND-TuyenHoa-VanBan/1.0)" },
+    headers: { "User-Agent": "Mozilla/5.0 (UBND-Xa-VanBan/1.0)" },
   });
   if (!res.ok) throw new Error(`Nguồn văn bản trả về ${res.status}`);
   const html = await res.text();
@@ -90,6 +91,9 @@ async function syncVanBan() {
     return 0;
   }
 
+  // Tên nguồn theo SiteInfo (AdminWeb → Nội dung MiniApp), không ghi cứng tên xã.
+  const { phrase } = await getSiteIdentity();
+  const source = phrase ? `Cổng TTĐT ${phrase}` : "Cổng TTĐT";
   let upserted = 0;
   for (const r of rows) {
     const doc = {
@@ -98,7 +102,7 @@ async function syncVanBan() {
       soHieu: parseSoHieu(r.title),
       ngayBanHanh: parseNgaydang(r.dateStr),
       category: detectCategory(r.title),
-      source: "Cổng TTĐT xã Tuyên Hóa",
+      source,
       crawledAt: new Date(),
     };
     await VanBan.updateOne({ detailUrl: doc.detailUrl }, { $set: doc }, { upsert: true });
