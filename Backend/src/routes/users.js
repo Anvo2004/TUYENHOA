@@ -71,8 +71,11 @@ router.put("/:id", async (req, res) => {
     const { fullName, role, password, zaloUserId, categoryIds } = req.body;
     const user = await AdminUser.findById(req.params.id);
     if (!user) return res.status(404).json({ error: "Không tìm thấy tài khoản" });
-    user.fullName = fullName;
-    user.role = role;
+    // Chỉ gán trường có gửi lên: gán thẳng `undefined` làm Mongoose trả về mặc định
+    // (role → "officer", fullName → "") — 2026-12-22 đã làm admin mất quyền superadmin
+    // khi chỉ cập nhật zaloUserId.
+    if (fullName !== undefined) user.fullName = fullName;
+    if (role !== undefined) user.role = role;
     if (zaloUserId !== undefined) user.zaloUserId = zaloUserId;
     if (categoryIds !== undefined) user.categoryIds = categoryIds;
     if (password && password.trim()) {
