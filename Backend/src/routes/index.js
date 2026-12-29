@@ -21,6 +21,8 @@ const villageRoutes = require("./villages");
 const diTichRoutes = require("./diTich");
 const lanhDaoRoutes = require("./lanhDao");
 const siteContentRoutes = require("./siteContent");
+const heroImagesRoutes = require("./heroImages");
+const siteLogoRoutes = require("./siteLogo");
 const publicCitizenRoutes = require("./publicCitizen");
 const citizenRoutes = require("./citizens");
 const statsRoutes = require("./stats");
@@ -63,6 +65,9 @@ router.use("/di-tich", diTichRoutes);
 router.use("/lanh-dao", lanhDaoRoutes);
 router.use("/citizens", citizenRoutes);
 router.use("/khao-sat", khaoSat.adminRouter);
+// Ảnh banner + logo MiniApp (tải ảnh lên, lưu ngay) — trang Nội dung MiniApp.
+router.use("/hero-images", heroImagesRoutes);
+router.use("/site-logo", siteLogoRoutes);
 router.use("/", siteContentRoutes);
 
 module.exports = router;

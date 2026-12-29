@@ -65,8 +65,11 @@ Dự án fork từ MINIAPP_TRALIEN (2026-11-10). Mọi giá trị đặc thù c�
 - [ ] Thẻ `zalo-platform-site-verification` cho domain API: lấy mã mới trong
   Zalo for Developers, dán vào `Backend/src/app.js` (đang là comment TODO).
 - [ ] Quyền "Số điện thoại" trong Mini App Console (tab Cá nhân xin SĐT).
-- [ ] Kiểm duyệt Zalo: mọi link ngoài phải là `.gov.vn` (`utils/linkPolicy.js`,
-  `ALLOWED_LINK_DOMAINS`). Đã bỏ DaNang AI và các link `*.danang.gov.vn`.
+- [ ] Kiểm duyệt Zalo: mọi link ngoài phải là `.gov.vn`, hoặc tên miền khai báo ở AdminWeb →
+  Nội dung MiniApp → "Tên miền khác được phép mở" (`SiteInfo.links.allowedDomains`, từ
+  29/12/2026 — `ALLOWED_LINK_DOMAINS` trong `.env` chỉ còn để tương thích, nên chuyển hết sang
+  AdminWeb rồi xoá). Backend chặn khi lưu (`utils/linkPolicy.js`), MiniApp không mở link lạ
+  (`utils/open-external.js`). Đã bỏ DaNang AI và các link `*.danang.gov.vn`.
 
 ## 4. Tích hợp ngoài (của Đà Nẵng — không áp dụng)
 
@@ -120,9 +123,13 @@ Dự án fork từ MINIAPP_TRALIEN (2026-11-10). Mọi giá trị đặc thù c�
   nhãn theo bộ giao diện TuyenHoaSo-XanhDuong.
 - [ ] Còn trống, cán bộ điền ở "Nội dung MiniApp" khi có: **Link bản đồ số / chỉ
   đường** (`contact.mapUrl` — nút "Chỉ đường", "Bản đồ số" PCTT đang báo "đang cập
-  nhật"), **Số Ban Chỉ huy PCTT** (`contact.pcttPhone`), Hotline phụ, Link logo /
-  Ảnh đầu trang (trống = dùng ảnh có sẵn trong app). Giờ làm việc đang theo bộ thiết
-  kế — xác nhận giờ thật.
+  nhật"), **Số Ban Chỉ huy PCTT** (`contact.pcttPhone`), Hotline phụ. Giờ làm việc đang
+  theo bộ thiết kế — xác nhận giờ thật.
+- [x] **Logo + ảnh banner Trang chủ tải lên ở AdminWeb** (29/12/2026, theo Quế Phước): khung
+  "Ảnh banner Trang chủ" (1–12 ảnh, thêm/thay/xoá/sắp xếp, lưu ngay — `routes/heroImages.js`)
+  và "Logo MiniApp" (tải ảnh, chỉnh cỡ 30–80px, khung tròn / giữ nguyên hình —
+  `routes/siteLogo.js`) ở đầu trang Nội dung MiniApp. Ảnh lưu ở `Backend/public/images/{banner,logo}`
+  trên VPS (ngoài git). Chưa tải gì = dùng logo + 3 ảnh có sẵn trong app.
 - [x] `node Backend/scripts/seed.js` — tài khoản `admin / Admin@123` (**đổi ngay**)
   + 6 lĩnh vực phản ánh theo bộ thiết kế.
 - [ ] `node Backend/scripts/seed-site-content.js` — DanSo, SiteInfo (liên hệ

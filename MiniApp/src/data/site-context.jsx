@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { setNavigationBarTitle } from "zmp-sdk/apis";
 import API_BASE_URL from "./api-config.js";
+import { setAllowedDomains } from "../utils/open-external.js";
 
 // Toàn bộ thông tin nhận diện xã (tên, tỉnh, liên hệ, nội dung trang Dịch vụ, trợ lý...)
 // nằm ở Backend (collection SiteInfo, sửa trong AdminWeb → "Nội dung MiniApp") — MiniApp
@@ -36,7 +37,12 @@ function derive(info) {
       badge: str(b.badge),
       slogan: str(b.slogan),
       mergedFrom: list(b.mergedFrom),
+      // Logo + kích thước/kiểu khung: khung "Logo MiniApp" ở AdminWeb (components/site-logo.jsx).
       logoUrl: str(b.logoUrl),
+      logoWidth: b.logoWidth,
+      logoHeight: b.logoHeight,
+      logoShape: str(b.logoShape),
+      // Ảnh nền đầu Trang chủ: khung "Ảnh banner Trang chủ" ở AdminWeb (th-ui.jsx).
       heroImages: list(b.heroImages),
     },
   };
@@ -52,7 +58,11 @@ export const SiteProvider = ({ children }) => {
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/public/site-info`)
       .then((res) => res.json())
-      .then((data) => setInfo(data || {}))
+      .then((data) => {
+        // Tên miền ngoài .gov.vn được phép mở — AdminWeb → "Tên miền khác được phép mở".
+        setAllowedDomains(data?.links?.allowedDomains);
+        setInfo(data || {});
+      })
       .catch(() => setInfo({}))
       .finally(() => setLoaded(true));
   }, []);

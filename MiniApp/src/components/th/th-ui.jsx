@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Page } from "zmp-ui";
 import API_BASE_URL from "../../data/api-config.js";
 import { openExternal } from "../../utils/open-external.js";
-import logo from "../../static/logo-tuyenhoa.png";
 import homeBg1 from "../../static/home-bg-1.jpg";
 import homeBg2 from "../../static/home-bg-2.webp";
 import homeBg3 from "../../static/home-bg-3.jpg";
 import AppIcon from "../app-icon.jsx";
+import SiteLogo from "../site-logo.jsx";
 import { thIcon } from "./th-icons.js";
 import { useSite } from "../../data/site-context.jsx";
 
@@ -109,7 +109,7 @@ const BrandBar = () => {
   const office = names.title ? `UBND ${names.title}` : names.office || "UBND xã";
   return (
     <div className="th-hdr__bar">
-      <img src={names.logoUrl || logo} alt={`Logo ${office}`} width="46" height="46" className="th-logo" />
+      <SiteLogo variant="bar" alt={`Logo ${office}`} />
       <div className="th-brand">
         <b>
           <span>{office}</span>
@@ -126,21 +126,32 @@ const BrandBar = () => {
 };
 
 // Header Trang chủ: thanh thương hiệu + ô tìm kiếm (children). Nền là các ảnh
-// phong cảnh thay nhau hiện (CSS .th-hdr__slides, 18s/vòng — 3 ảnh), phủ lớp xanh
-// để chữ trắng vẫn đọc rõ. Ảnh lấy từ SiteInfo.branding.heroImages (AdminWeb), trống
-// thì dùng 3 ảnh đóng gói sẵn trong app.
+// phong cảnh thay nhau hiện (mỗi ảnh SLIDE_MS, mờ dần — .th-hdr__slides), phủ lớp xanh
+// để chữ trắng vẫn đọc rõ. Ảnh + thứ tự lấy từ SiteInfo.branding.heroImages — AdminWeb →
+// Nội dung MiniApp → "Ảnh banner Trang chủ" (1–12 ảnh); trống thì dùng 3 ảnh đóng gói sẵn
+// (bản sao ở Backend/public/brand/hero để AdminWeb xem trước). AdminWeb mô phỏng cùng nhịp.
 const HOME_SLIDES = [homeBg1, homeBg2, homeBg3];
+const SLIDE_MS = 6000;
+const reduceMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export const ThHomeHeader = ({ children }) => {
   const { names } = useSite();
-  // Hiệu ứng CSS chạy đúng 3 ảnh (lệch 6s) — ít hơn 3 thì lặp lại cho đủ, không để trống.
   const imgs = names.heroImages.length ? names.heroImages : HOME_SLIDES;
-  const slides = [0, 1, 2].map((i) => imgs[i % imgs.length]);
+  const [active, setActive] = useState(0);
+  const key = imgs.join("|");
+  useEffect(() => {
+    setActive(0);
+    if (imgs.length < 2 || reduceMotion()) return undefined;
+    const t = setInterval(() => setActive((i) => (i + 1) % imgs.length), SLIDE_MS);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   return (
   <header className="th-hdr th-hdr--home">
     <div aria-hidden="true" className="th-hdr__slides">
-      {slides.map((src, i) => (
-        <img key={i} src={src} alt="" />
+      {imgs.map((src, i) => (
+        <img key={`${i}-${src}`} src={src} alt="" className={i === active ? "is-on" : ""} />
       ))}
     </div>
     <Circles />
@@ -171,7 +182,7 @@ export const ThHeader = ({ title, desc, art, tab, kicker, variant, onBack }) => 
             <button type="button" aria-label="Quay lại" className="th-glassbtn" onClick={onBack || (() => navigate(-1))}>
               <Ic n="back" size={19} sw={2.4} color="#fff" />
             </button>
-            <img src={names.logoUrl || logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
+            <SiteLogo variant="sm" />
             {label && <span className="th-brand-sm">{label}</span>}
           </div>
         )}

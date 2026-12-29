@@ -6,7 +6,7 @@ import { fmtInt, fmtDec } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import { callPhone } from "../utils/call-phone.js";
-import logo from "../static/logo-tuyenhoa.png";
+import SiteLogo from "../components/site-logo.jsx";
 import { useSite, lowerFirst } from "../data/site-context.jsx";
 
 // Màn Liên hệ theo bộ giao diện "Tuyên Hóa Số" (05-LienHe). Dữ liệu từ
@@ -139,7 +139,7 @@ const ContactPage = () => {
         ) : (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 12 }}>
-              <img src={names.logoUrl || logo} alt="" width="52" height="52" className="th-logo" style={{ boxShadow: "0 6px 14px rgba(6,24,90,.18)" }} />
+              <SiteLogo variant="card" style={{ boxShadow: names.logoShape === "free" ? undefined : "0 6px 14px rgba(6,24,90,.18)" }} />
               <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                 <b style={{ fontSize: 16.5, fontWeight: 800 }}>{officeName}</b>
                 {names.province && <span className="th-sub">{names.province}</span>}

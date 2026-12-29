@@ -11,7 +11,7 @@ import {
   createShortcut,
 } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
-import logo from "../static/logo-tuyenhoa.png";
+import SiteLogo from "../components/site-logo.jsx";
 import { ThPage, ThHeader, ThSection, Th3, Ic, useToast } from "../components/th/th-ui.jsx";
 import {
   clearPendingReferral,
@@ -308,7 +308,7 @@ const CitizenPage = () => {
         />
         <section className="th-card th-card--float th-float" style={{ padding: "20px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-            <img src={logo} alt="" width="58" height="58" className="th-logo" />
+            <SiteLogo variant="card" height={58} />
             <span style={{ display: "flex", gap: 4 }}>
               {[0, 1, 2].map((i) => (
                 <i key={i} style={{ width: 5, height: 5, borderRadius: "50%", background: "#9DB8F6" }} />

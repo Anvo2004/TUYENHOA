@@ -12,14 +12,17 @@ const siteInfoSchema = new mongoose.Schema({
   zaloOA: { type: mongoose.Schema.Types.Mixed, default: {} }, // { id, name, description }
   digitalTransform: { type: mongoose.Schema.Types.Mixed, default: {} }, // { title, tags, href }
   // Nhận diện xã: { appName, shortName, unitType ("xã"|"phường"), communeName, province,
-  //   provinceShort, badge, slogan, mergedFrom: [string], logoUrl, heroImages: [url],
-  //   latitude, longitude, boundarySearch }
+  //   provinceShort, badge, slogan, mergedFrom: [string], latitude, longitude, boundarySearch,
+  //   heroImages: [url], logoUrl, logoWidth, logoHeight, logoShape ("round"|"free") }
+  // heroImages chỉ đổi qua /api/hero-images (routes/heroImages.js), logo* chỉ đổi qua
+  // /api/site-logo (routes/siteLogo.js) — PUT /api/site-info giữ nguyên các key này.
   branding: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Trang Dịch vụ: { perks: [string], steps: [{ title, desc }] }
   servicesGuide: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Trợ lý AI: { name, topics: [string], suggestions: [string] }
   assistant: { type: mongoose.Schema.Types.Mixed, default: {} },
-  // Liên kết ngoài dùng trong app (icon "Tiện ích" nằm ở AppLink): { traCuuHoSo }
+  // Liên kết ngoài dùng trong app (icon "Tiện ích" nằm ở AppLink): { traCuuHoSo,
+  //   allowedDomains: [string] — tên miền ngoài .gov.vn được phép mở, xem utils/linkPolicy.js }
   links: { type: mongoose.Schema.Types.Mixed, default: {} },
   updatedAt: { type: Date, default: Date.now },
 });

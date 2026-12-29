@@ -33,8 +33,9 @@ module.exports = {
 
   corsOrigin: process.env.CORS_ORIGIN || "*",
 
-  // Tên miền ngoài .gov.vn được phép làm liên kết trong MiniApp (chủ thể là CQNN, VD báo đài
-  // địa phương) — phân tách bằng dấu phẩy. Để trống = chỉ cho .gov.vn. Xem utils/linkPolicy.js.
+  // CŨ — tên miền ngoài .gov.vn được phép mở giờ khai báo ở AdminWeb → Nội dung MiniApp →
+  // "Tên miền khác được phép mở" (SiteInfo.links.allowedDomains). Biến này (nếu còn) vẫn được
+  // cộng thêm để không mất cấu hình đang chạy. Xem utils/linkPolicy.js.
   allowedLinkDomains: process.env.ALLOWED_LINK_DOMAINS || "",
 
   // URL công khai của Backend — để tạo LINK TUYỆT ĐỐI cho file gửi qua Zalo OA

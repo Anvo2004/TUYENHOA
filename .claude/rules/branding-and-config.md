@@ -16,7 +16,7 @@ chạm cần sửa (đã áp dụng khi tạo dự án này từ Trà Liên):
 | `MiniApp/app-config.json` | `title`/`headerTitle` |
 | `MiniApp/src/data/api-config.js` | domain Backend production (hardcode, không qua .env) |
 | `MiniApp/vite.config.js` | `preview.allowedHosts` |
-| `MiniApp/src/static/*`, `Frontend/AdminWeb/src/images/*` | logo, banner |
+| `MiniApp/src/static/*`, `Frontend/AdminWeb/src/images/*`, `Backend/public/brand/*` | logo, ảnh banner **mặc định** (dùng khi cán bộ chưa tải ảnh ở AdminWeb → Nội dung MiniApp; `public/brand/hero/` và `public/brand/logo-<xã>.png` là bản sao để AdminWeb xem trước — đổi tên file logo thì sửa `DEFAULT_FILE` trong `routes/siteLogo.js`) |
 | `Backend/scripts/seed-site-content.js` | `SITE_INFO` (tên, liên hệ, toạ độ, OA, trợ lý...), Dân số, Du lịch, Văn hóa — **dữ liệu thật của xã mới**, ghi nguồn; chưa xác minh thì để rỗng + TODO |
 | `Backend/src/data/villages.js`, `di-tich.js`, `lanh-dao.js` | danh mục thôn/di tích/lãnh đạo của xã mới (xoá dữ liệu xã cũ) |
 

@@ -56,7 +56,9 @@ chạm này.
 - **Không ghi cứng dữ liệu của xã** (tên app/xã/tỉnh, liên hệ, toạ độ, logo, ảnh đầu
   trang, ID Zalo OA, nội dung trang Dịch vụ, trợ lý, link tra cứu...). Tất cả nằm ở
   collection `SiteInfo` (1 document) và được sửa ở AdminWeb → **"Nội dung MiniApp"**
-  (`SiteContentPage.jsx`, mảng `GROUPS`); MiniApp đọc qua `useSite()`
+  (`SiteContentPage.jsx`, mảng `GROUPS`; logo + ảnh banner tải lên ở 2 khung đầu trang —
+  `routes/siteLogo.js`, `routes/heroImages.js`, PUT `/api/site-info` giữ nguyên các key đó);
+  MiniApp đọc qua `useSite()`
   (`MiniApp/src/data/site-context.jsx`), AdminWeb qua `useSiteInfo()`
   (`Frontend/AdminWeb/src/lib/useSiteInfo.js`), phía server qua `getSiteIdentity()`
   (`Backend/src/services/siteIdentity.js`, cache 60s, PUT gọi `invalidate()`). Thiếu

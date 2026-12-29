@@ -1,6 +1,6 @@
 const express = require("express");
 const config = require("../config");
-const { isAllowedExternalUrl } = require("../utils/linkPolicy");
+const { isAllowedExternalUrl, getAllowedDomains } = require("../utils/linkPolicy");
 const { prepareMiniAppLinks } = require("../utils/miniAppLinks");
 const catDienService = require("../services/catDienService");
 const vanBanService = require("../services/vanBanTuyenHoaService");
@@ -162,9 +162,9 @@ router.get("/app-links", async (req, res) => {
   const { section } = req.query;
   const filter = {};
   if (section) filter.section = section;
-  const items = await AppLink.find(filter).sort({ order: 1, label: 1 }).lean();
+  const [items, extra] = await Promise.all([AppLink.find(filter).sort({ order: 1, label: 1 }).lean(), getAllowedDomains()]);
   // Chốt chặn thứ 2: dù dữ liệu cũ còn liên kết không hợp lệ, MiniApp cũng không nhận được.
-  res.json({ items: prepareMiniAppLinks(items).filter((it) => !it.href || isAllowedExternalUrl(it.href)) });
+  res.json({ items: prepareMiniAppLinks(items).filter((it) => !it.href || isAllowedExternalUrl(it.href, extra)) });
 });
 
 // ===== Dân số / Du lịch / Văn hóa (singleton content, sửa qua admin route) =====

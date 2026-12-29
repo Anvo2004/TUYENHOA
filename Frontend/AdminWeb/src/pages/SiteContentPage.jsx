@@ -8,6 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
+import HeroBannerManager from '@/components/site/HeroBannerManager'
+import LogoManager from '@/components/site/LogoManager'
+import { isAllowedExternalUrl } from '@/lib/linkPolicy'
 
 // Mọi thông tin hiển thị trong MiniApp (tên xã, liên hệ, nội dung trang Dịch vụ, số liệu dân số...)
 // đều nằm ở đây — MiniApp đọc trực tiếp từ backend nên sửa xong là có hiệu lực ngay, không phải
@@ -35,8 +38,6 @@ const GROUPS = [
       { key: 'latitude', label: 'Vĩ độ trung tâm xã (bản đồ trang đăng nhập AdminWeb)', placeholder: 'VD: 17.80' },
       { key: 'longitude', label: 'Kinh độ trung tâm xã', placeholder: 'VD: 106.23' },
       { key: 'boundarySearch', label: 'Chuỗi tìm ranh giới xã trên OpenStreetMap (để trống = "Tên xã, Tỉnh/Thành")' },
-      { key: 'logoUrl', label: 'Link logo (để trống = dùng logo có sẵn)', placeholder: 'https://...' },
-      { key: 'heroImages', label: 'Ảnh đầu trang chạy luân phiên — mỗi dòng 1 link ảnh (để trống = dùng ảnh có sẵn trong app)', type: 'lines', placeholder: 'https://.../anh-1.jpg' },
     ],
   },
   {
@@ -50,9 +51,9 @@ const GROUPS = [
       { key: 'hotline', label: 'Hotline (số hiện ở nút "Gọi ngay")' },
       { key: 'hotline2', label: 'Hotline phụ' },
       { key: 'email', label: 'Email' },
-      { key: 'website', label: 'Website (Trang TTĐT xã)', placeholder: 'https://...' },
+      { key: 'website', label: 'Website (Trang TTĐT xã)', placeholder: 'https://...', link: true },
       { key: 'pcttPhone', label: 'Số Ban Chỉ huy PCTT&TKCN xã (trang Phòng chống thiên tai)' },
-      { key: 'mapUrl', label: 'Link bản đồ số / chỉ đường (nút "Chỉ đường", "Bản đồ số")', placeholder: 'https://...' },
+      { key: 'mapUrl', label: 'Link bản đồ số / chỉ đường (nút "Chỉ đường", "Bản đồ số")', placeholder: 'https://...', link: true },
       { key: 'workHours', label: 'Giờ làm việc', type: 'area', placeholder: 'Thứ 2 - Thứ 6\nSáng: 7h30-11h30 | Chiều: 13h30-17h00' },
     ],
   },
@@ -102,7 +103,14 @@ const GROUPS = [
     doc: 'site',
     path: 'links',
     fields: [
-      { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mục "Tra cứu hồ sơ")', placeholder: 'https://dichvucong.gov.vn/tra-cuu-ho-so' },
+      { key: 'traCuuHoSo', label: 'Trang tra cứu hồ sơ TTHC (mục "Tra cứu hồ sơ")', placeholder: 'https://dichvucong.gov.vn/tra-cuu-ho-so', link: true },
+      {
+        key: 'allowedDomains',
+        label: 'Tên miền khác được phép mở — mỗi dòng 1 tên miền',
+        type: 'lines',
+        placeholder: 'baoquangtri.vn',
+        note: 'Mặc định MiniApp chỉ mở trang .gov.vn (quy định kiểm duyệt Zalo cho cơ quan nhà nước). Chỉ thêm tên miền do cơ quan nhà nước đăng ký hoặc đã được Zalo chấp thuận (VD báo, đài địa phương) — thêm sai có thể khiến Zalo từ chối duyệt Mini App. Áp dụng cho mọi liên kết: icon, tin tức, nút "Chỉ đường"...',
+      },
     ],
   },
   {
@@ -185,13 +193,23 @@ function fromText(type, t, cols = []) {
   return t
 }
 
-function Field({ field, value, onChange }) {
+// link: true = ô nhập liên kết MiniApp sẽ mở — cảnh báo ngay nếu tên miền không được phép
+// (Zalo chỉ cho mở .gov.vn + "Tên miền khác được phép mở"); note = dòng hướng dẫn dưới ô.
+function Field({ field, value, onChange, allowedDomains }) {
   const common = { value, onChange: (e) => onChange(e.target.value), placeholder: field.placeholder }
   const multi = ['area', 'lines', 'stats', 'records'].includes(field.type)
+  const blocked = field.link && String(value || '').trim() && !isAllowedExternalUrl(value, allowedDomains)
   return (
-    <div className={`space-y-1 ${multi ? 'md:col-span-2' : ''}`}>
+    <div className={`space-y-1 ${multi || field.note ? 'md:col-span-2' : ''}`}>
       <Label className="text-xs">{field.label}</Label>
       {multi ? <Textarea rows={field.type === 'area' ? 2 : field.type === 'records' ? 5 : 4} {...common} /> : <Input {...common} />}
+      {blocked && (
+        <p className="text-xs text-red-600">
+          Liên kết này không thuộc tên miền .gov.vn hoặc tên miền ở ô "Tên miền khác được phép mở" — MiniApp sẽ
+          không mở được (quy định kiểm duyệt của Zalo).
+        </p>
+      )}
+      {field.note && <p className="text-xs text-slate-500">{field.note}</p>}
     </div>
   )
 }
@@ -256,11 +274,21 @@ export default function SiteContentPage() {
     onError: (e) => toast.error(e.response?.data?.error || 'Lỗi lưu dữ liệu'),
   })
 
+  // Tên miền được phép mở (tính cả nội dung đang gõ ở ô "Tên miền khác được phép mở").
+  const domainsDraft = drafts['site:links.allowedDomains']
+  const allowedDomains = domainsDraft !== undefined ? domainsDraft : getIn(docs.site || {}, 'links.allowedDomains') || []
+
   if (!docs.site || !danSo) {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
   }
 
   return (
+    <div className="space-y-4 max-w-6xl">
+      {/* Ảnh banner Trang chủ: lưu ngay từng thao tác (không theo nút "Lưu thay đổi"). */}
+      <HeroBannerManager />
+      {/* Logo MiniApp: có nút "Lưu và áp dụng" riêng (không theo nút "Lưu thay đổi"). */}
+      <LogoManager />
+
     <div className="space-y-4 max-w-4xl">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-xl font-bold flex items-center gap-2">
@@ -272,8 +300,9 @@ export default function SiteContentPage() {
         </Button>
       </div>
       <p className="text-sm text-slate-500">
-        Mọi thông tin hiển thị trong MiniApp được quản lý tại đây. Sau khi lưu, người dân thấy ngay
-        nội dung mới — không cần cập nhật hay gửi duyệt lại ứng dụng.
+        Mọi thông tin hiển thị trong MiniApp được quản lý tại đây. Các mục bên dưới bấm "Lưu thay đổi"
+        để lưu (khung ảnh banner và logo phía trên có nút lưu riêng). Người dân thấy nội dung mới mà không
+        cần cập nhật hay gửi duyệt lại ứng dụng.
       </p>
 
       <Card className="p-4">
@@ -303,12 +332,14 @@ export default function SiteContentPage() {
                   field={f}
                   value={dk in drafts ? drafts[dk] : toText(f.type, getIn(docs[g.doc] || {}, fullPath(g, f)), f.cols)}
                   onChange={(t) => setDrafts((d) => ({ ...d, [dk]: t }))}
+                  allowedDomains={allowedDomains}
                 />
               )
             })}
           </div>
         </Card>
       ))}
+    </div>
     </div>
   )
 }

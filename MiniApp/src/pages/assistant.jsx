@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getUserInfo } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { ThPage, Th3, Ic } from "../components/th/th-ui.jsx";
-import logo from "../static/logo-tuyenhoa.png";
+import SiteLogo from "../components/site-logo.jsx";
 import { thIcon } from "../components/th/th-icons.js";
 import { useSite } from "../data/site-context.jsx";
 
@@ -88,7 +88,7 @@ const AssistantPage = () => {
             <button type="button" aria-label="Quay lại" className="th-glassbtn" onClick={() => navigate(-1)}>
               <Ic n="back" size={19} sw={2.4} color="#fff" />
             </button>
-            <img src={names.logoUrl || logo} alt="" width="30" height="30" className="th-logo th-logo--sm" />
+            <SiteLogo variant="sm" />
             <span className="th-brand-sm">TRỢ LÝ CÔNG DÂN SỐ</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
